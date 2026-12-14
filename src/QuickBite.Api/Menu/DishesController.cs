@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using QuickBite.Api.Common;
 
 namespace QuickBite.Api.Menu;
 
@@ -14,6 +15,11 @@ public sealed class DishesController(DishService dishes) : ControllerBase
         var created = await dishes.AddAsync(restaurantId, request, ct);
         return CreatedAtAction(nameof(Get), new { restaurantId, dishId = created.Id }, created);
     }
+
+    /// <summary>US-08: browse the restaurant's menu, optionally filtered, sorted and paged.</summary>
+    [HttpGet]
+    public Task<PagedResult<DishResponse>> List(int restaurantId, [FromQuery] MenuQuery query, CancellationToken ct) =>
+        dishes.ListAsync(restaurantId, query, ct);
 
     /// <summary>US-06: edit a dish. The same rules as adding one apply.</summary>
     [HttpPut("{dishId:int}")]

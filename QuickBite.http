@@ -186,3 +186,19 @@ PATCH {{baseUrl}}/api/restaurants/999999/dishes/{{addDish.response.body.$.id}}/a
 Content-Type: application/json
 
 { "isAvailable": false }
+
+###############################################################################
+# US-08 · Browse a restaurant's menu
+###############################################################################
+
+### US-08 whole menu, default sort (name asc) → 200
+GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes
+
+### US-08 available starters up to ₹300, cheapest first, 10 per page → 200
+GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes?category=Starter&maxPrice=300&availableOnly=true&sortBy=price&sortDir=asc&page=1&pageSize=10
+
+### US-08 sort by an unsupported field → 400
+GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes?sortBy=category
+
+### US-08 restaurant does not exist → 404
+GET {{baseUrl}}/api/restaurants/999999/dishes
