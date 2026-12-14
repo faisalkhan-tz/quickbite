@@ -29,6 +29,7 @@ namespace QuickBite.Api.Data.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 1000L, null, null, null, null, null);
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -61,6 +62,35 @@ namespace QuickBite.Api.Data.Migrations
                         .HasDatabaseName("IX_Customers_NormalizedEmail");
 
                     b.ToTable("Customers");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "asha.rao@example.com",
+                            FullName = "Asha Rao",
+                            JoinedAt = new DateTimeOffset(new DateTime(2026, 12, 1, 11, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "asha.rao@example.com",
+                            Phone = "9876543210"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Email = "rohan.mehta@example.com",
+                            FullName = "Rohan Mehta",
+                            JoinedAt = new DateTimeOffset(new DateTime(2026, 12, 3, 15, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "rohan.mehta@example.com",
+                            Phone = "9822012345"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Email = "priya.nair@example.com",
+                            FullName = "Priya Nair",
+                            JoinedAt = new DateTimeOffset(new DateTime(2026, 12, 7, 19, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "priya.nair@example.com",
+                            Phone = "9900112233"
+                        });
                 });
 
             modelBuilder.Entity("QuickBite.Api.Menu.Dish", b =>
@@ -70,6 +100,7 @@ namespace QuickBite.Api.Data.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 1000L, null, null, null, null, null);
 
                     b.Property<string>("Category")
                         .IsRequired()
@@ -100,6 +131,164 @@ namespace QuickBite.Api.Data.Migrations
                     b.HasIndex("RestaurantId");
 
                     b.ToTable("Dishes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Category = "Starter",
+                            Description = "Chargrilled cottage cheese with peppers",
+                            IsAvailable = true,
+                            Name = "Paneer Tikka",
+                            Price = 249m,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Category = "MainCourse",
+                            Description = "Tandoori chicken in a tomato and butter gravy",
+                            IsAvailable = true,
+                            Name = "Butter Chicken",
+                            Price = 349m,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Category = "Dessert",
+                            Description = "Two warm milk dumplings in syrup",
+                            IsAvailable = true,
+                            Name = "Gulab Jamun",
+                            Price = 99m,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Category = "Beverage",
+                            IsAvailable = true,
+                            Name = "Masala Chaas",
+                            Price = 49m,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Category = "Starter",
+                            Description = "Crisp fried prawns, Mumbai style",
+                            IsAvailable = true,
+                            Name = "Prawn Koliwada",
+                            Price = 329m,
+                            RestaurantId = 2
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Category = "MainCourse",
+                            Description = "Kokum and coconut curry with steamed rice",
+                            IsAvailable = true,
+                            Name = "Fish Curry Rice",
+                            Price = 299m,
+                            RestaurantId = 2
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Category = "Dessert",
+                            Description = "Pistachio kulfi on a stick",
+                            IsAvailable = true,
+                            Name = "Kulfi",
+                            Price = 89m,
+                            RestaurantId = 2
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Category = "Beverage",
+                            Description = "Kokum and coconut milk cooler",
+                            IsAvailable = false,
+                            Name = "Sol Kadhi",
+                            Price = 79m,
+                            RestaurantId = 2
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Category = "Starter",
+                            Description = "Two lentil doughnuts with chutney",
+                            IsAvailable = true,
+                            Name = "Medu Vada",
+                            Price = 89m,
+                            RestaurantId = 3
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Category = "MainCourse",
+                            Description = "Crisp dosa with spiced potato filling",
+                            IsAvailable = true,
+                            Name = "Masala Dosa",
+                            Price = 139m,
+                            RestaurantId = 3
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Category = "Dessert",
+                            IsAvailable = true,
+                            Name = "Kesari Bath",
+                            Price = 69m,
+                            RestaurantId = 3
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Category = "Beverage",
+                            IsAvailable = true,
+                            Name = "Filter Coffee",
+                            Price = 49m,
+                            RestaurantId = 3
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Category = "Starter",
+                            Description = "Cheesy garlic bread, four slices",
+                            IsAvailable = true,
+                            Name = "Garlic Bread",
+                            Price = 149m,
+                            RestaurantId = 4
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Category = "MainCourse",
+                            Description = "Baked layers of pasta, vegetables and cheese",
+                            IsAvailable = true,
+                            Name = "Veg Lasagne",
+                            Price = 289m,
+                            RestaurantId = 4
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Category = "Dessert",
+                            Description = "With a scoop of vanilla ice cream",
+                            IsAvailable = true,
+                            Name = "Chocolate Brownie",
+                            Price = 179m,
+                            RestaurantId = 4
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Category = "Beverage",
+                            IsAvailable = true,
+                            Name = "Cold Coffee",
+                            Price = 129m,
+                            RestaurantId = 4
+                        });
                 });
 
             modelBuilder.Entity("QuickBite.Api.Orders.Order", b =>
@@ -201,6 +390,7 @@ namespace QuickBite.Api.Data.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 1000L, null, null, null, null, null);
 
                     b.Property<string>("City")
                         .IsRequired()
@@ -223,6 +413,40 @@ namespace QuickBite.Api.Data.Migrations
                     b.HasIndex("City");
 
                     b.ToTable("Restaurants");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            City = "Pune",
+                            IsOpen = true,
+                            JoinedAt = new DateTimeOffset(new DateTime(2026, 11, 2, 9, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Name = "Spice Hub"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            City = "Mumbai",
+                            IsOpen = true,
+                            JoinedAt = new DateTimeOffset(new DateTime(2026, 11, 5, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Name = "Coastal Curry House"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            City = "Bengaluru",
+                            IsOpen = false,
+                            JoinedAt = new DateTimeOffset(new DateTime(2026, 11, 10, 8, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Name = "Dosa Corner"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            City = "Pune",
+                            IsOpen = false,
+                            JoinedAt = new DateTimeOffset(new DateTime(2026, 11, 20, 18, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Name = "Midnight Bakes"
+                        });
                 });
 
             modelBuilder.Entity("QuickBite.Api.Menu.Dish", b =>

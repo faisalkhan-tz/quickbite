@@ -16,5 +16,6 @@ public sealed class QuickBiteDbContext(DbContextOptions<QuickBiteDbContext> opti
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(QuickBiteDbContext).Assembly);
+        SeedData.Apply(modelBuilder);
     }
 }

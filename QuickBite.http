@@ -5,6 +5,40 @@
 @baseUrl = http://localhost:5024
 
 ###############################################################################
+# Sample data   (seeded by the SeedSampleData migration; ids 1–4 restaurants,
+# 1–16 dishes, 1–3 customers; anything created through the API starts at 1000)
+###############################################################################
+
+### Sample restaurants in Pune (Spice Hub is open) → 200
+GET {{baseUrl}}/api/restaurants?city=Pune
+
+### Sample menu of Spice Hub, one dish per category → 200
+GET {{baseUrl}}/api/restaurants/1/dishes
+
+### Sample order: Asha Rao orders from Spice Hub → 201
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "items": [
+    { "dishId": 2, "quantity": 1 },
+    { "dishId": 4, "quantity": 2 }
+  ]
+}
+
+### Sample dish that is off sale (Sol Kadhi at Coastal Curry House) → 422
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 2,
+  "restaurantId": 2,
+  "items": [ { "dishId": 8, "quantity": 1 } ]
+}
+
+###############################################################################
 # US-01 · Onboard a restaurant
 ###############################################################################
 
@@ -252,8 +286,14 @@ Content-Type: application/json
 ###############################################################################
 # US-10 · Place an order
 # Uses the restaurant from "onboard", the dish from "addDish" and the customer from "signUp".
-# Open the restaurant first (US-04 "open" request above) or the order is refused as closed.
+# Runs top to bottom: the restaurant is opened here (US-04 left it closed).
 ###############################################################################
+
+### US-10 setup: open the restaurant → 200
+PATCH {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "isOpen": true }
 
 ### US-10 success → 201 Created; name and price copied onto the order, delivery fee applied
 # @name placeOrder
@@ -327,8 +367,13 @@ Content-Type: application/json
   "items": [ { "dishId": 999999, "quantity": 1 } ]
 }
 
+### US-10 setup: close the restaurant → 200
+PATCH {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "isOpen": false }
+
 ### US-10 restaurant closed → 422 "restaurant is closed"
-# Run the US-04 "close it again" request first, then this one.
 POST {{baseUrl}}/api/orders
 Content-Type: application/json
 
@@ -337,6 +382,12 @@ Content-Type: application/json
   "restaurantId": {{onboard.response.body.$.id}},
   "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 } ]
 }
+
+### US-10 setup: open it again for the stories below → 200
+PATCH {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "isOpen": true }
 
 ###############################################################################
 # US-11 · View an order
@@ -418,11 +469,11 @@ Content-Type: application/json
 
 
 ###############################################################################
-# US-14 · Cancel an order   (places two fresh orders; the restaurant from
-# "onboard" must be open)
+# US-14 · Cancel an order   (places two fresh orders at the restaurant from
+# "onboard", which US-10 left open)
 ###############################################################################
 
-### US-14 place an order to cancel
+### US-14 place an order to cancel → 201
 # @name cancelMe
 POST {{baseUrl}}/api/orders
 Content-Type: application/json
@@ -445,7 +496,7 @@ Content-Type: application/json
 
 { "status": "Preparing" }
 
-### US-14 late cancellation (spec Figure 4): place an order …
+### US-14 late cancellation (spec Figure 4): place an order … → 201
 # @name lateCancel
 POST {{baseUrl}}/api/orders
 Content-Type: application/json

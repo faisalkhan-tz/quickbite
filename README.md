@@ -1,0 +1,131 @@
+# QuickBite API
+
+A food-ordering backend: restaurants publish menus, customers sign up and place orders, and the restaurant moves
+each order from Placed to Delivered (or the customer cancels it in time). Built with ASP.NET Core 10, EF Core 10
+and PostgreSQL 17.
+
+## Prerequisites
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [Docker](https://www.docker.com/) (Docker Desktop on Windows/macOS), for the database and the integration tests
+
+## Run the API from a fresh clone
+
+```bash
+docker compose up -d                       # PostgreSQL 17 on localhost:5432 (db/user/password: quickbite)
+dotnet run --project src/QuickBite.Api     # http://localhost:5024
+```
+
+On startup the API applies every EF Core migration, so the schema and the **sample data** are created
+automatically. There is no separate database step.
+
+| Sample data | Ids |
+| --- | --- |
+| 4 restaurants in Pune, Mumbai and Bengaluru (Spice Hub and Coastal Curry House are open) | 1–4 |
+| 16 dishes, one per category on every menu; Sol Kadhi (dish 8) is off sale | 1–16 |
+| 3 customers: Asha Rao, Rohan Mehta, Priya Nair | 1–3 |
+
+Rows created through the API are numbered from 1000, so they never collide with the sample data.
+
+To start again from an empty database: `docker compose down -v && docker compose up -d`.
+
+### Try it
+
+[`QuickBite.http`](QuickBite.http) exercises every user story, including the failure cases. Each request's title
+states the status code it should return. Open it in Visual Studio, Rider or VS Code (REST Client) and run the
+requests **from top to bottom**: later requests use the ids returned by earlier ones (`onboard`, `addDish`,
+`signUp`, `placeOrder`, ...).
+
+In Development the OpenAPI document is served at `http://localhost:5024/openapi/v1.json`.
+
+## Run the tests
+
+```bash
+dotnet test QuickBite.slnx
+```
+
+- `tests/QuickBite.UnitTests`: domain rules (status lifecycle, delivery fee, validation, paging, error mapping).
+  No database needed.
+- `tests/QuickBite.IntegrationTests`: the whole HTTP API against a real PostgreSQL 17 started by
+  [Testcontainers](https://testcontainers.com/). **Docker must be running.** The Compose database is not used
+  and not touched.
+
+## Configuration
+
+`src/QuickBite.Api/appsettings.json` (override with environment variables, e.g. `Delivery__Fee=50`):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `ConnectionStrings:QuickBite` | `Host=localhost;Port=5432;Database=quickbite;Username=quickbite;Password=quickbite` | PostgreSQL connection |
+| `Delivery:Fee` | `40` | Delivery fee in ₹ for orders below the threshold |
+| `Delivery:FreeFromSubtotal` | `500` | Dish subtotal in ₹ from which delivery is free |
+
+## Endpoints
+
+| Story | Method and route | Success |
+| --- | --- | --- |
+| US-01 Onboard a restaurant | `POST /api/restaurants` | 201 |
+| US-02 Browse restaurants | `GET /api/restaurants?city=&isOpen=&sortBy=name\|joinedAt&sortDir=asc\|desc&page=&pageSize=` | 200 |
+| US-03 View a restaurant | `GET /api/restaurants/{id}` | 200 |
+| US-04 Open or close | `PATCH /api/restaurants/{id}/status` `{ "isOpen": true }` | 200 |
+| US-05 Add a dish | `POST /api/restaurants/{restaurantId}/dishes` | 201 |
+| US-06 Edit a dish | `PUT /api/restaurants/{restaurantId}/dishes/{dishId}` | 200 |
+| US-07 Take a dish off sale | `PATCH /api/restaurants/{restaurantId}/dishes/{dishId}/availability` `{ "isAvailable": false }` | 200 |
+| US-08 Browse a menu | `GET /api/restaurants/{restaurantId}/dishes?category=&maxPrice=&availableOnly=&sortBy=price\|name&sortDir=&page=&pageSize=` | 200 |
+| US-09 Sign up | `POST /api/customers` | 201 |
+| US-10 Place an order | `POST /api/orders` | 201 |
+| US-11 View an order | `GET /api/orders/{id}` | 200 |
+| US-12 Order history | `GET /api/customers/{customerId}/orders?status=&page=&pageSize=` | 200 |
+| US-13 Move an order forward | `PATCH /api/orders/{id}/status` `{ "status": "Preparing" }` | 200 |
+| US-14 Cancel an order | `POST /api/orders/{id}/cancel` | 200 |
+
+Lists are paged (`page` from 1, `pageSize` 1–100, default 20) and return
+`{ items, page, pageSize, totalCount, totalPages }`. Enums are sent and returned as names (`"MainCourse"`).
+Errors are [RFC 9457 problem details](https://www.rfc-editor.org/rfc/rfc9457).
+
+## Error convention: 400 vs 422
+
+| Outcome | Status | When |
+| --- | --- | --- |
+| Bad request | 400 | The request itself is invalid: missing or malformed fields, values outside their limits, an unsupported sort field, no dishes or more than 20, a quantity outside 1 to 10, the same dish twice, or a missing or over-long cancellation reason. |
+| Not found | 404 | The restaurant, customer or order asked for does not exist. |
+| Conflict | 409 | Duplicate email; a status change that skips a step, goes backwards or starts from a final status; cancelling an order that is no longer Placed. |
+| Unprocessable | 422 | The request is valid but a business rule blocks it: the restaurant is closed, or a dish belongs to another restaurant or is unavailable. |
+
+> Use 400 when the request itself is wrong, which can be told from the request alone. Use 422 when the request
+> is well formed but a business rule blocks it, which can only be told after looking up the restaurant or dishes.
+
+In this API, 400s come from model validation (data annotations plus `IValidatableObject`) before any code runs.
+404/409/422 are thrown as `NotFoundException` / `ConflictException` / `BusinessRuleException` and turned into
+problem details by one global `IExceptionHandler`. Anything else is a 500 that logs the exception and does not
+leak its message. Controllers contain no try/catch. A 422 for unorderable dishes lists them in `problemDishIds`.
+
+## Design
+
+```
+src/QuickBite.Api/
+  Restaurants/   entity, DTOs, service, controller   (US-01..04)
+  Menu/          dishes                              (US-05..08)
+  Customers/     sign-up                             (US-09)
+  Orders/        placing, viewing, lifecycle         (US-10..14)
+  Common/        paging, domain exceptions, global exception handler, validation attributes, clock
+  Data/          DbContext, entity configurations, migrations, sample data
+```
+
+- **Feature folders, not layers.** Each story touches one folder, holding its entity, request/response DTOs,
+  service and controller. Controllers only bind and return. Services hold the queries and the use case. There
+  is no repository layer over EF Core: `DbContext` already is the unit of work, and the integration tests run
+  against real PostgreSQL instead of mocks.
+- **Rules live where they can be unit-tested.** The order lifecycle (one step at a time; cancel only while
+  Placed; Delivered and Cancelled are final) is on `Order.AdvanceTo` / `Order.Cancel`. The delivery fee is
+  `DeliveryFeeCalculator`, configured through `DeliveryOptions`. Time comes from an injected `TimeProvider`.
+- **Order lines are snapshots.** Each line copies the dish name and unit price when the order is placed, and the
+  order stores subtotal, delivery fee and total. Editing a menu later never changes what a customer was charged.
+- **Nothing is deleted.** Restaurants close, and dishes go off sale. Foreign keys use `Restrict`, so orders always
+  keep their restaurant, customer and dishes.
+- **Concurrency.** Two people changing the same order at once must not silently overwrite each other. The order
+  uses PostgreSQL's built-in `xmin` system column as a row version (no extra column to maintain). The loser of a
+  race gets a 409 and can reload.
+- **Queries.** Detail endpoints are single projected SQL queries (no N+1; a test counts them). Every list
+  goes through one generic `IQueryable<T>.ToPagedResultAsync` that returns `PagedResult<T>`.
+- **Logging.** `ILogger<T>` message templates for order placed, order status changed and unexpected errors.
