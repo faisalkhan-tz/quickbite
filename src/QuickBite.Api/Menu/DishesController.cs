@@ -15,6 +15,11 @@ public sealed class DishesController(DishService dishes) : ControllerBase
         return CreatedAtAction(nameof(Get), new { restaurantId, dishId = created.Id }, created);
     }
 
+    /// <summary>US-06: edit a dish. The same rules as adding one apply.</summary>
+    [HttpPut("{dishId:int}")]
+    public Task<DishResponse> Update(int restaurantId, int dishId, DishRequest request, CancellationToken ct) =>
+        dishes.UpdateAsync(restaurantId, dishId, request, ct);
+
     [HttpGet("{dishId:int}")]
     public Task<DishResponse> Get(int restaurantId, int dishId, CancellationToken ct) =>
         dishes.GetAsync(restaurantId, dishId, ct);

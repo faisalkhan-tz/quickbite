@@ -27,6 +27,28 @@ public sealed class DishService(QuickBiteDbContext db)
         return ToResponse(dish);
     }
 
+    /// <summary>
+    /// US-06: replace a dish's name, description, price and category. Orders keep their own copy of the
+    /// name and price, so already-placed orders are unaffected.
+    /// </summary>
+    public async Task<DishResponse> UpdateAsync(int restaurantId, int dishId, DishRequest request, CancellationToken ct)
+    {
+        var dish = await FindAsync(restaurantId, dishId, ct);
+
+        dish.Name = request.Name.Trim();
+        dish.Description = request.Description?.Trim();
+        dish.Price = request.Price!.Value;
+        dish.Category = request.Category!.Value;
+        await db.SaveChangesAsync(ct);
+
+        return ToResponse(dish);
+    }
+
+    /// <summary>A tracked dish, only when it belongs to the given restaurant; otherwise 404.</summary>
+    private async Task<Dish> FindAsync(int restaurantId, int dishId, CancellationToken ct) =>
+        await db.Dishes.SingleOrDefaultAsync(d => d.Id == dishId && d.RestaurantId == restaurantId, ct)
+        ?? throw new NotFoundException("Dish", dishId);
+
     /// <summary>A dish, only when it belongs to the given restaurant.</summary>
     public async Task<DishResponse> GetAsync(int restaurantId, int dishId, CancellationToken ct)
     {

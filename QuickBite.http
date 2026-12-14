@@ -103,3 +103,36 @@ GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}
 
 ### US-03 restaurant does not exist → 404
 GET {{baseUrl}}/api/restaurants/999999
+
+###############################################################################
+# US-06 · Edit a dish   (uses the dish created by "addDish")
+###############################################################################
+
+### US-06 success → 200 with the new values
+PUT {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes/{{addDish.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Paneer Tikka (Large)",
+  "description": "Smoky cottage cheese, double portion",
+  "price": 349.00,
+  "category": "Starter"
+}
+
+### US-06 same rules as US-05: price of 0 → 400
+PUT {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes/{{addDish.response.body.$.id}}
+Content-Type: application/json
+
+{ "name": "Paneer Tikka", "price": 0, "category": "Starter" }
+
+### US-06 dish does not exist → 404
+PUT {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes/999999
+Content-Type: application/json
+
+{ "name": "Paneer Tikka", "price": 249.50, "category": "Starter" }
+
+### US-06 dish addressed through a different restaurant → 404
+PUT {{baseUrl}}/api/restaurants/999999/dishes/{{addDish.response.body.$.id}}
+Content-Type: application/json
+
+{ "name": "Paneer Tikka", "price": 249.50, "category": "Starter" }
