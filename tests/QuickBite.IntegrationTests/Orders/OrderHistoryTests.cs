@@ -1,10 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using QuickBite.Api.Common;
-using QuickBite.Api.Data;
 using QuickBite.Api.Orders;
 
 namespace QuickBite.IntegrationTests.Orders;
@@ -41,12 +38,10 @@ public sealed class OrderHistoryTests(ApiFactory factory) : IAsyncLifetime
         (await _client.GetFromJsonAsync<PagedResult<OrderSummaryResponse>>(
             $"/api/customers/{_customerId}/orders?{query}", TestData.Json))!;
 
-    // Moving an order forward gets its own endpoint in US-13; until then set the status directly.
     private async Task SetStatusAsync(int orderId, OrderStatus status)
     {
-        using var scope = factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>();
-        await db.Orders.Where(o => o.Id == orderId).ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, status));
+        var response = await _client.PatchAsJsonAsync($"/api/orders/{orderId}/status", new { status }, TestData.Json);
+        response.EnsureSuccessStatusCode();
     }
 
     [Fact]

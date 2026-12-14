@@ -1,3 +1,4 @@
+using QuickBite.Api.Common;
 using QuickBite.Api.Customers;
 using QuickBite.Api.Restaurants;
 
@@ -25,4 +26,31 @@ public sealed class Order
     public uint Version { get; set; }
 
     public List<OrderItem> Items { get; set; } = [];
+
+    /// <summary>The single step forward the restaurant may take from each status (US-13).</summary>
+    private static readonly IReadOnlyDictionary<OrderStatus, OrderStatus> NextStep = new Dictionary<OrderStatus, OrderStatus>
+    {
+        [OrderStatus.Placed] = OrderStatus.Preparing,
+        [OrderStatus.Preparing] = OrderStatus.OutForDelivery,
+        [OrderStatus.OutForDelivery] = OrderStatus.Delivered,
+    };
+
+    public bool IsFinal => Status is OrderStatus.Delivered or OrderStatus.Cancelled;
+
+    /// <summary>
+    /// US-13: move the order one step along Placed → Preparing → OutForDelivery → Delivered.
+    /// Skipping a step, going backwards or changing a Delivered/Cancelled order is a conflict.
+    /// </summary>
+    public void AdvanceTo(OrderStatus next, DateTimeOffset now)
+    {
+        if (IsFinal)
+            throw new ConflictException($"Order {Id} is {Status} and can no longer change.");
+
+        if (!NextStep.TryGetValue(Status, out var allowed) || allowed != next)
+            throw new ConflictException(
+                $"Cannot change order {Id} from {Status} to {next}; orders move one step at a time.");
+
+        Status = next;
+        StatusChangedAt = now;
+    }
 }

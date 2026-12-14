@@ -363,3 +363,55 @@ GET {{baseUrl}}/api/customers/{{signUp.response.body.$.id}}/orders?status=Eaten
 
 ### US-12 customer does not exist → 404
 GET {{baseUrl}}/api/customers/999999/orders
+
+###############################################################################
+# US-13 · Move an order forward   (run in order on the order from "placeOrder")
+###############################################################################
+
+### US-13 skipping a step (Placed → Delivered) → 409
+PATCH {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Delivered" }
+
+### US-13 Placed → Preparing → 200 (statusChangedAt updated)
+PATCH {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### US-13 going backwards (Preparing → Placed) → 409
+PATCH {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Placed" }
+
+### US-13 Preparing → OutForDelivery → 200
+PATCH {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "OutForDelivery" }
+
+### US-13 OutForDelivery → Delivered → 200
+PATCH {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Delivered" }
+
+### US-13 a delivered order can no longer change → 409
+PATCH {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### US-13 unknown status → 400
+PATCH {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Eaten" }
+
+### US-13 order does not exist → 404
+PATCH {{baseUrl}}/api/orders/999999/status
+Content-Type: application/json
+
+{ "status": "Preparing" }

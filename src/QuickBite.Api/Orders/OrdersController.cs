@@ -20,6 +20,11 @@ public sealed class OrdersController(OrderService orders) : ControllerBase
     [HttpGet("{id:int}")]
     public Task<OrderDetailsResponse> Get(int id, CancellationToken ct) => orders.GetAsync(id, ct);
 
+    /// <summary>US-13: move an order to its next status (restaurant manager).</summary>
+    [HttpPatch("{id:int}/status")]
+    public Task<OrderDetailsResponse> Advance(int id, AdvanceOrderRequest request, CancellationToken ct) =>
+        orders.AdvanceAsync(id, request.Status!.Value, ct);
+
     /// <summary>US-12: a customer's order history, newest first.</summary>
     [HttpGet("/api/customers/{customerId:int}/orders")]
     public Task<PagedResult<OrderSummaryResponse>> History(

@@ -38,6 +38,9 @@ public sealed class PlaceOrderRequest(int customerId, int restaurantId, List<Ord
     }
 }
 
+/// <summary>US-13: the status to move the order to (the next step only).</summary>
+public sealed record AdvanceOrderRequest([Required] OrderStatus? Status);
+
 /// <summary>US-12 query string: optional status filter plus paging.</summary>
 public sealed class OrderHistoryQuery : PagingQuery
 {

@@ -92,6 +92,36 @@ public sealed class OrderService(
             order.Subtotal, order.DeliveryFee, order.Total);
     }
 
+    /// <summary>US-13: move an order one step forward and record when it happened.</summary>
+    public async Task<OrderDetailsResponse> AdvanceAsync(int id, OrderStatus next, CancellationToken ct)
+    {
+        var order = await db.Orders.SingleOrDefaultAsync(o => o.Id == id, ct)
+            ?? throw new NotFoundException("Order", id);
+
+        var from = order.Status;
+        order.AdvanceTo(next, clock.GetUtcNowForStorage());
+        await SaveStatusChangeAsync(order, ct);
+
+        logger.LogInformation("Order {OrderId} status changed from {From} to {To}", order.Id, from, order.Status);
+        return await GetAsync(id, ct);
+    }
+
+    /// <summary>
+    /// Saves a status change. The order's row version (xmin) makes a simultaneous change by someone else fail
+    /// here instead of silently overwriting it; that is reported as a conflict.
+    /// </summary>
+    private async Task SaveStatusChangeAsync(Order order, CancellationToken ct)
+    {
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConflictException($"Order {order.Id} was changed by someone else; reload and retry.");
+        }
+    }
+
     /// <summary>US-12: a customer's orders, newest first, optionally by status, one page at a time.</summary>
     public async Task<PagedResult<OrderSummaryResponse>> ListForCustomerAsync(
         int customerId, OrderHistoryQuery query, CancellationToken ct)
