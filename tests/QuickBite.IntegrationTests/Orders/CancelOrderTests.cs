@@ -21,8 +21,9 @@ public sealed class CancelOrderTests(ApiFactory factory) : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
+    // Sprint 2 (US-16): cancelling requires a reason.
     private Task<HttpResponseMessage> CancelAsync(int? orderId = null) =>
-        _client.PostAsync($"/api/orders/{orderId ?? _order.Id}/cancel", content: null);
+        _client.PostAsJsonAsync($"/api/orders/{orderId ?? _order.Id}/cancel", new { reason = "Ordered by mistake" });
 
     private Task<HttpResponseMessage> AdvanceAsync(string status) =>
         _client.PatchAsJsonAsync($"/api/orders/{_order.Id}/status", new { status });

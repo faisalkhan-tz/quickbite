@@ -85,11 +85,13 @@ public sealed class OrderStatusTransitionTests
     {
         var order = OrderIn(OrderStatus.Placed);
 
-        order.Cancel(Later);
+        order.Cancel("Ordered by mistake", Later);
 
         Assert.Equal(OrderStatus.Cancelled, order.Status);
         Assert.Equal(Later, order.StatusChangedAt);
         Assert.Equal(PlacedAt, order.PlacedAt);
+        Assert.Equal("Ordered by mistake", order.CancellationReason);
+        Assert.Equal(Later, order.CancelledAt);
     }
 
     [Theory]
@@ -101,10 +103,12 @@ public sealed class OrderStatusTransitionTests
     {
         var order = OrderIn(status);
 
-        var error = Assert.Throws<ConflictException>(() => order.Cancel(Later));
+        var error = Assert.Throws<ConflictException>(() => order.Cancel("Too late", Later));
 
         Assert.Equal($"Order 42 is {status}; it can only be cancelled while Placed.", error.Message);
         Assert.Equal(status, order.Status);
         Assert.Equal(PlacedAt, order.StatusChangedAt);
+        Assert.Null(order.CancellationReason);
+        Assert.Null(order.CancelledAt);
     }
 }

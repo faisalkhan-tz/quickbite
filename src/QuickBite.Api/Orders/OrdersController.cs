@@ -25,9 +25,10 @@ public sealed class OrdersController(OrderService orders) : ControllerBase
     public Task<OrderDetailsResponse> Advance(int id, AdvanceOrderRequest request, CancellationToken ct) =>
         orders.AdvanceAsync(id, request.Status!.Value, ct);
 
-    /// <summary>US-14: the customer cancels an order while it is still Placed.</summary>
+    /// <summary>US-14 / US-16: the customer cancels an order while it is still Placed, giving a reason.</summary>
     [HttpPost("{id:int}/cancel")]
-    public Task<OrderDetailsResponse> Cancel(int id, CancellationToken ct) => orders.CancelAsync(id, ct);
+    public Task<OrderDetailsResponse> Cancel(int id, CancelOrderRequest request, CancellationToken ct) =>
+        orders.CancelAsync(id, request.Reason, ct);
 
     /// <summary>US-12: a customer's order history, newest first.</summary>
     [HttpGet("/api/customers/{customerId:int}/orders")]

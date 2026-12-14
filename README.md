@@ -77,8 +77,27 @@ dotnet test QuickBite.slnx
 | US-11 View an order | `GET /api/orders/{id}` | 200 |
 | US-12 Order history | `GET /api/customers/{customerId}/orders?status=&page=&pageSize=` | 200 |
 | US-13 Move an order forward | `PATCH /api/orders/{id}/status` `{ "status": "Preparing" }` | 200 |
-| US-14 Cancel an order | `POST /api/orders/{id}/cancel` | 200 |
+| US-14 / US-16 Cancel an order | `POST /api/orders/{id}/cancel` `{ "reason": "..." }` (required from Sprint 2, 1–250 characters) | 200 |
 | US-15 Vegetarian dishes | `isVegetarian` on add/edit (optional: omitted on add = false, omitted on edit = unchanged) and on every dish; `vegetarianOnly=true` on the menu | |
+| US-16 Cancellation reason | order details (`GET /api/orders/{id}`) include `cancellationReason` and `cancelledAt`, null unless cancelled | |
+
+## Sprint 2 and upgrading an existing database
+
+Sprint 1 is tagged `sprint-1`, Sprint 2 `sprint-2`. Sprint 2 treats the Sprint 1 database as live, so it is
+**upgraded, never recreated**. Each change is one additive migration:
+
+| Migration | Change | Existing data |
+| --- | --- | --- |
+| `AddDishIsVegetarian` (US-15) | `Dishes.IsVegetarian boolean NOT NULL DEFAULT false` | every existing dish is not vegetarian |
+| `AddCancellationDetails` (US-16) | `Orders.CancellationReason varchar(250) NULL`, `Orders.CancelledAt timestamptz NULL` | orders cancelled before Sprint 2 keep status Cancelled, with no reason or time |
+
+To upgrade a Sprint 1 database, start the new API on it (it applies pending migrations at startup), or run
+`dotnet ef database update --project src/QuickBite.Api` (the `dotnet-ef` tool is pinned in
+`dotnet-tools.json`; run `dotnet tool restore` once). Nothing is dropped, and all data is kept.
+`tests/QuickBite.IntegrationTests/Migrations/UpgradeFromSprint1Tests.cs` proves it. It builds a database at the
+Sprint 1 schema, adds data the Sprint 1 way, upgrades it and checks the data and the API.
+
+Breaking change for clients: from Sprint 2, `POST /api/orders/{id}/cancel` without a reason is a 400.
 
 Lists are paged (`page` from 1, `pageSize` 1–100, default 20) and return
 `{ items, page, pageSize, totalCount, totalPages }`. Enums are sent and returned as names (`"MainCourse"`).

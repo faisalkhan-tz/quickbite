@@ -469,7 +469,8 @@ Content-Type: application/json
 
 
 ###############################################################################
-# US-14 · Cancel an order   (places two fresh orders at the restaurant from
+# US-14 · Cancel an order   (Sprint 2: every cancel sends a reason, see US-16;
+# places two fresh orders at the restaurant from
 # "onboard", which US-10 left open)
 ###############################################################################
 
@@ -486,9 +487,15 @@ Content-Type: application/json
 
 ### US-14 cancel while Placed → 200, status Cancelled
 POST {{baseUrl}}/api/orders/{{cancelMe.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{ "reason": "Ordered by mistake" }
 
 ### US-14 cancel the same order again → 409 ("is Cancelled")
 POST {{baseUrl}}/api/orders/{{cancelMe.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{ "reason": "Ordered by mistake" }
 
 ### US-14 a cancelled order cannot move forward → 409
 PATCH {{baseUrl}}/api/orders/{{cancelMe.response.body.$.id}}/status
@@ -515,9 +522,15 @@ Content-Type: application/json
 
 ### US-14 … the customer tries to cancel → 409 ("is Preparing; it can only be cancelled while Placed")
 POST {{baseUrl}}/api/orders/{{lateCancel.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{ "reason": "Ordered by mistake" }
 
 ### US-14 order does not exist → 404
 POST {{baseUrl}}/api/orders/999999/cancel
+Content-Type: application/json
+
+{ "reason": "Ordered by mistake" }
 
 ###############################################################################
 # US-15 · Vegetarian dishes (Sprint 2)
@@ -578,3 +591,55 @@ Content-Type: application/json
   "category": "MainCourse",
   "isVegetarian": "sometimes"
 }
+
+###############################################################################
+# US-16 · Reason for cancellation (Sprint 2)
+# Cancelling requires a reason (1–250 characters, not blank). Order details show
+# cancellationReason and cancelledAt; both are null unless the order is cancelled,
+# and null for orders cancelled before Sprint 2.
+###############################################################################
+
+### US-16 place an order to cancel with a reason → 201 (cancellationReason and cancelledAt null)
+# @name reasonOrder
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 } ]
+}
+
+### US-16 cancel without a body → 400
+POST {{baseUrl}}/api/orders/{{reasonOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+### US-16 cancel without a reason → 400
+POST {{baseUrl}}/api/orders/{{reasonOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{ }
+
+### US-16 blank reason → 400
+POST {{baseUrl}}/api/orders/{{reasonOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{ "reason": "   " }
+
+### US-16 reason longer than 250 characters (251) → 400
+POST {{baseUrl}}/api/orders/{{reasonOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{ "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+
+### US-16 cancel with a reason → 200, cancellationReason and cancelledAt set
+POST {{baseUrl}}/api/orders/{{reasonOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{ "reason": "Found a closer restaurant" }
+
+### US-16 order details show the reason and the time → 200
+GET {{baseUrl}}/api/orders/{{reasonOrder.response.body.$.id}}
+
+### US-16 a non-cancelled order shows null reason and time → 200
+GET {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}

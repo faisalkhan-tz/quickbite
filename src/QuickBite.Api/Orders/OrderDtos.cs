@@ -41,6 +41,9 @@ public sealed class PlaceOrderRequest(int customerId, int restaurantId, List<Ord
 /// <summary>US-13: the status to move the order to (the next step only).</summary>
 public sealed record AdvanceOrderRequest([Required] OrderStatus? Status);
 
+/// <summary>US-16 (Sprint 2): cancelling an order requires a non-blank reason of at most 250 characters.</summary>
+public sealed record CancelOrderRequest([Required(AllowEmptyStrings = false), MaxLength(250)] string Reason);
+
 /// <summary>US-12 query string: optional status filter plus paging.</summary>
 public sealed class OrderHistoryQuery : PagingQuery
 {
@@ -53,7 +56,10 @@ public sealed record OrderSummaryResponse(
 
 public sealed record OrderLineResponse(int DishId, string DishName, decimal UnitPrice, int Quantity, decimal LineTotal);
 
-/// <summary>US-10 / US-11: everything the customer ordered and was charged.</summary>
+/// <summary>
+/// US-10 / US-11: everything the customer ordered and was charged. US-16: the cancellation reason and time,
+/// null unless the order was cancelled (and null for orders cancelled before Sprint 2).
+/// </summary>
 public sealed record OrderDetailsResponse(
     int Id,
     OrderStatus Status,
@@ -66,4 +72,6 @@ public sealed record OrderDetailsResponse(
     IReadOnlyList<OrderLineResponse> Items,
     decimal Subtotal,
     decimal DeliveryFee,
-    decimal Total);
+    decimal Total,
+    string? CancellationReason,
+    DateTimeOffset? CancelledAt);

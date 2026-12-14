@@ -1,4 +1,9 @@
+using System.Net;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
@@ -84,5 +89,51 @@ public sealed class UpgradeFromSprint1Tests : IAsyncLifetime
             Assert.Equal(17, row.GetInt64(0)); // 16 sample dishes + the one added above, none lost
             Assert.Equal(0, row.GetInt64(1));
         }
+    }
+
+    /// <summary>US-16 AC4: orders cancelled before reasons existed stay valid, with no reason or time.</summary>
+    [Fact]
+    public async Task Orders_cancelled_before_reasons_existed_remain_valid()
+    {
+        await MigrateAsync("AddDishIsVegetarian");
+        int orderId;
+        await using (var connection = await OpenAsync())
+        {
+            await using var insert = new NpgsqlCommand(
+                """
+                INSERT INTO "Orders" ("CustomerId", "RestaurantId", "Status", "Subtotal", "DeliveryFee", "Total",
+                                      "PlacedAt", "StatusChangedAt")
+                VALUES (1, 1, 'Cancelled', 249.00, 40.00, 289.00,
+                        '2026-12-10T12:00:00Z', '2026-12-10T12:05:00Z')
+                RETURNING "Id";
+                """, connection);
+            orderId = (int)(await insert.ExecuteScalarAsync())!;
+            await using var line = new NpgsqlCommand(
+                """
+                INSERT INTO "OrderItem" ("OrderId", "DishId", "DishName", "UnitPrice", "Quantity", "LineTotal")
+                VALUES (@order, 1, 'Paneer Tikka', 249.00, 1, 249.00);
+                """, connection);
+            line.Parameters.AddWithValue("order", orderId);
+            await line.ExecuteNonQueryAsync();
+        }
+
+        // Start the real API on this database: it applies the remaining migrations at startup.
+        await using var api = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Testing");
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
+                new Dictionary<string, string?> { ["ConnectionStrings:QuickBite"] = _db.GetConnectionString() }));
+        });
+        var response = await api.CreateClient().GetAsync($"/api/orders/{orderId}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var order = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        Assert.Equal("Cancelled", order.GetProperty("status").GetString());
+        Assert.Equal(289.00m, order.GetProperty("total").GetDecimal());
+        Assert.Equal(new DateTimeOffset(2026, 12, 10, 12, 5, 0, TimeSpan.Zero),
+            order.GetProperty("statusChangedAt").GetDateTimeOffset());
+        Assert.Single(order.GetProperty("items").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, order.GetProperty("cancellationReason").ValueKind);
+        Assert.Equal(JsonValueKind.Null, order.GetProperty("cancelledAt").ValueKind);
     }
 }

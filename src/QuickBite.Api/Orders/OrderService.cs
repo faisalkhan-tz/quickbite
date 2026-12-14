@@ -89,7 +89,7 @@ public sealed class OrderService(
             order.Id, order.Status, restaurant.Id, restaurant.Name, customer.Id, customer.FullName,
             order.PlacedAt, order.StatusChangedAt,
             items.Select(i => new OrderLineResponse(i.DishId, i.DishName, i.UnitPrice, i.Quantity, i.LineTotal)).ToList(),
-            order.Subtotal, order.DeliveryFee, order.Total);
+            order.Subtotal, order.DeliveryFee, order.Total, CancellationReason: null, CancelledAt: null);
     }
 
     /// <summary>US-13: move an order one step forward and record when it happened.</summary>
@@ -101,13 +101,13 @@ public sealed class OrderService(
         return await ChangeStatusAsync(order, o => o.AdvanceTo(next, clock.GetUtcNowForStorage()), ct);
     }
 
-    /// <summary>US-14: the customer cancels an order that is still Placed.</summary>
-    public async Task<OrderDetailsResponse> CancelAsync(int id, CancellationToken ct)
+    /// <summary>US-14 / US-16: the customer cancels an order that is still Placed, giving a reason.</summary>
+    public async Task<OrderDetailsResponse> CancelAsync(int id, string reason, CancellationToken ct)
     {
         var order = await db.Orders.SingleOrDefaultAsync(o => o.Id == id, ct)
             ?? throw new NotFoundException("Order", id);
 
-        return await ChangeStatusAsync(order, o => o.Cancel(clock.GetUtcNowForStorage()), ct);
+        return await ChangeStatusAsync(order, o => o.Cancel(reason.Trim(), clock.GetUtcNowForStorage()), ct);
     }
 
     private async Task<OrderDetailsResponse> ChangeStatusAsync(Order order, Action<Order> change, CancellationToken ct)
@@ -169,7 +169,7 @@ public sealed class OrderService(
                 o.Items.OrderBy(i => i.Id)
                     .Select(i => new OrderLineResponse(i.DishId, i.DishName, i.UnitPrice, i.Quantity, i.LineTotal))
                     .ToList(),
-                o.Subtotal, o.DeliveryFee, o.Total))
+                o.Subtotal, o.DeliveryFee, o.Total, o.CancellationReason, o.CancelledAt))
             .SingleOrDefaultAsync(ct)
         ?? throw new NotFoundException("Order", id);
 }

@@ -13,6 +13,7 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.DeliveryFee).HasPrecision(10, 2);
         builder.Property(o => o.Total).HasPrecision(10, 2);
         builder.Property(o => o.Version).IsRowVersion();
+        builder.Property(o => o.CancellationReason).HasMaxLength(250);
 
         // Order history is permanent: a customer or restaurant with orders cannot be deleted.
         builder.HasOne(o => o.Customer).WithMany().HasForeignKey(o => o.CustomerId).OnDelete(DeleteBehavior.Restrict);

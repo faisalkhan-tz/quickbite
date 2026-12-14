@@ -22,6 +22,12 @@ public sealed class Order
     public DateTimeOffset PlacedAt { get; set; }
     public DateTimeOffset StatusChangedAt { get; set; }
 
+    /// <summary>US-16 (Sprint 2). Null for orders that are not cancelled, and for orders cancelled before Sprint 2.</summary>
+    public string? CancellationReason { get; set; }
+
+    /// <summary>US-16 (Sprint 2). Null for orders that are not cancelled, and for orders cancelled before Sprint 2.</summary>
+    public DateTimeOffset? CancelledAt { get; set; }
+
     /// <summary>PostgreSQL's xmin row version: concurrent updates to the same order fail instead of overwriting.</summary>
     public uint Version { get; set; }
 
@@ -54,13 +60,17 @@ public sealed class Order
         StatusChangedAt = now;
     }
 
-    /// <summary>US-14: the customer may cancel only before the restaurant starts preparing the order.</summary>
-    public void Cancel(DateTimeOffset now)
+    /// <summary>
+    /// US-14 / US-16: the customer may cancel only before the restaurant starts preparing the order, and says why.
+    /// </summary>
+    public void Cancel(string reason, DateTimeOffset now)
     {
         if (Status != OrderStatus.Placed)
             throw new ConflictException($"Order {Id} is {Status}; it can only be cancelled while Placed.");
 
         Status = OrderStatus.Cancelled;
         StatusChangedAt = now;
+        CancellationReason = reason;
+        CancelledAt = now;
     }
 }
