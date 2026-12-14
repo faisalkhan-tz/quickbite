@@ -4,6 +4,7 @@ using QuickBite.Api.Common;
 using QuickBite.Api.Customers;
 using QuickBite.Api.Data;
 using QuickBite.Api.Menu;
+using QuickBite.Api.Orders;
 using QuickBite.Api.Restaurants;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,9 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RestaurantService>();
 builder.Services.AddScoped<DishService>();
 builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<OrderService>();
+builder.Services.Configure<DeliveryOptions>(builder.Configuration.GetSection(DeliveryOptions.SectionName));
+builder.Services.AddSingleton<DeliveryFeeCalculator>();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services

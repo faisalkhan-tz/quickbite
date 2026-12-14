@@ -248,3 +248,92 @@ POST {{baseUrl}}/api/customers
 Content-Type: application/json
 
 { "email": "asha.noname@example.com", "phone": "9876543210" }
+
+###############################################################################
+# US-10 · Place an order
+# Uses the restaurant from "onboard", the dish from "addDish" and the customer from "signUp".
+# Open the restaurant first (US-04 "open" request above) or the order is refused as closed.
+###############################################################################
+
+### US-10 success → 201 Created; name and price copied onto the order, delivery fee applied
+# @name placeOrder
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [
+    { "dishId": {{addDish.response.body.$.id}}, "quantity": 2 }
+  ]
+}
+
+### US-10 no dishes → 400
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{ "customerId": {{signUp.response.body.$.id}}, "restaurantId": {{onboard.response.body.$.id}}, "items": [] }
+
+### US-10 quantity above 10 → 400
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 11 } ]
+}
+
+### US-10 the same dish twice → 400 (increase the quantity instead)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [
+    { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 },
+    { "dishId": {{addDish.response.body.$.id}}, "quantity": 2 }
+  ]
+}
+
+### US-10 customer does not exist → 404
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 999999,
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 } ]
+}
+
+### US-10 restaurant does not exist → 404
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": 999999,
+  "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 } ]
+}
+
+### US-10 dish that is not on this restaurant's menu → 422 naming the dish (problemDishIds)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [ { "dishId": 999999, "quantity": 1 } ]
+}
+
+### US-10 restaurant closed → 422 "restaurant is closed"
+# Run the US-04 "close it again" request first, then this one.
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 } ]
+}

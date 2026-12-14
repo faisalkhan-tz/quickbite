@@ -1,0 +1,108 @@
+using Microsoft.EntityFrameworkCore;
+using QuickBite.Api.Common;
+using QuickBite.Api.Data;
+
+namespace QuickBite.Api.Orders;
+
+public sealed class OrderService(
+    QuickBiteDbContext db,
+    DeliveryFeeCalculator deliveryFees,
+    TimeProvider clock,
+    ILogger<OrderService> logger)
+{
+    /// <summary>US-10: check the order against the business rules, price it and save it as Placed.</summary>
+    public async Task<OrderDetailsResponse> PlaceAsync(PlaceOrderRequest request, CancellationToken ct)
+    {
+        var customer = await db.Customers.AsNoTracking()
+            .Where(c => c.Id == request.CustomerId)
+            .Select(c => new { c.Id, c.FullName })
+            .SingleOrDefaultAsync(ct)
+            ?? throw new NotFoundException("Customer", request.CustomerId);
+
+        var restaurant = await db.Restaurants.AsNoTracking()
+            .Where(r => r.Id == request.RestaurantId)
+            .Select(r => new { r.Id, r.Name, r.IsOpen })
+            .SingleOrDefaultAsync(ct)
+            ?? throw new NotFoundException("Restaurant", request.RestaurantId);
+
+        if (!restaurant.IsOpen)
+            throw new BusinessRuleException($"Restaurant {restaurant.Id} is closed and is not taking orders.");
+
+        var requestedIds = request.Items.Select(line => line.DishId).ToList();
+        var dishes = await db.Dishes.AsNoTracking()
+            .Where(d => requestedIds.Contains(d.Id))
+            .ToDictionaryAsync(d => d.Id, ct);
+
+        var problems = request.Items
+            .Select(line => (line.DishId, Reason:
+                !dishes.TryGetValue(line.DishId, out var dish) ? "does not exist"
+                : dish.RestaurantId != restaurant.Id ? $"is not on restaurant {restaurant.Id}'s menu"
+                : !dish.IsAvailable ? "is currently unavailable"
+                : null))
+            .Where(p => p.Reason is not null)
+            .ToList();
+
+        if (problems.Count > 0)
+        {
+            throw new BusinessRuleException(
+                "These dishes cannot be ordered: " + string.Join("; ", problems.Select(p => $"dish {p.DishId} {p.Reason}")) + ".",
+                new Dictionary<string, object?> { ["problemDishIds"] = problems.Select(p => p.DishId).ToArray() });
+        }
+
+        // Copy each dish's name and price as they are now: later menu changes must not alter this order.
+        var items = request.Items
+            .Select(line => dishes[line.DishId])
+            .Zip(request.Items, (dish, line) => new OrderItem
+            {
+                DishId = dish.Id,
+                DishName = dish.Name,
+                UnitPrice = dish.Price,
+                Quantity = line.Quantity,
+                LineTotal = dish.Price * line.Quantity,
+            })
+            .ToList();
+
+        var subtotal = items.Sum(i => i.LineTotal);
+        var deliveryFee = deliveryFees.FeeFor(subtotal);
+        var now = clock.GetUtcNowForStorage();
+
+        var order = new Order
+        {
+            CustomerId = customer.Id,
+            RestaurantId = restaurant.Id,
+            Status = OrderStatus.Placed,
+            Items = items,
+            Subtotal = subtotal,
+            DeliveryFee = deliveryFee,
+            Total = subtotal + deliveryFee,
+            PlacedAt = now,
+            StatusChangedAt = now,
+        };
+        db.Orders.Add(order);
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation(
+            "Order {OrderId} placed by customer {CustomerId} at restaurant {RestaurantId}, total {Total}",
+            order.Id, order.CustomerId, order.RestaurantId, order.Total);
+
+        return new OrderDetailsResponse(
+            order.Id, order.Status, restaurant.Id, restaurant.Name, customer.Id, customer.FullName,
+            order.PlacedAt, order.StatusChangedAt,
+            items.Select(i => new OrderLineResponse(i.DishId, i.DishName, i.UnitPrice, i.Quantity, i.LineTotal)).ToList(),
+            order.Subtotal, order.DeliveryFee, order.Total);
+    }
+
+    /// <summary>An order with its lines. (US-11 completes and tests this.)</summary>
+    public async Task<OrderDetailsResponse> GetAsync(int id, CancellationToken ct) =>
+        await db.Orders.AsNoTracking()
+            .Where(o => o.Id == id)
+            .Select(o => new OrderDetailsResponse(
+                o.Id, o.Status, o.RestaurantId, o.Restaurant.Name, o.CustomerId, o.Customer.FullName,
+                o.PlacedAt, o.StatusChangedAt,
+                o.Items.OrderBy(i => i.Id)
+                    .Select(i => new OrderLineResponse(i.DishId, i.DishName, i.UnitPrice, i.Quantity, i.LineTotal))
+                    .ToList(),
+                o.Subtotal, o.DeliveryFee, o.Total))
+            .SingleOrDefaultAsync(ct)
+        ?? throw new NotFoundException("Order", id);
+}

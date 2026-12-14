@@ -1,0 +1,55 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace QuickBite.Api.Orders;
+
+// The two order request types are classes, not positional records, so their validation attributes sit on
+// properties: MVC and a plain System.ComponentModel.DataAnnotations.Validator then check exactly the same rules.
+
+public sealed class OrderLineRequest(int dishId, int quantity)
+{
+    [Range(1, int.MaxValue)]
+    public int DishId { get; } = dishId;
+
+    [Range(1, 10)]
+    public int Quantity { get; } = quantity;
+}
+
+/// <summary>US-10: one customer orders 1 to 20 different dishes from one restaurant.</summary>
+public sealed class PlaceOrderRequest(int customerId, int restaurantId, List<OrderLineRequest> items) : IValidatableObject
+{
+    [Range(1, int.MaxValue)]
+    public int CustomerId { get; } = customerId;
+
+    [Range(1, int.MaxValue)]
+    public int RestaurantId { get; } = restaurantId;
+
+    [Required, MinLength(1), MaxLength(20)]
+    public List<OrderLineRequest> Items { get; } = items;
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        var repeated = (Items ?? []).GroupBy(line => line.DishId).Where(g => g.Count() > 1).Select(g => g.Key);
+        foreach (var dishId in repeated)
+        {
+            yield return new ValidationResult(
+                $"Dish {dishId} appears more than once; increase its quantity instead.", [nameof(Items)]);
+        }
+    }
+}
+
+public sealed record OrderLineResponse(int DishId, string DishName, decimal UnitPrice, int Quantity, decimal LineTotal);
+
+/// <summary>US-10 / US-11: everything the customer ordered and was charged.</summary>
+public sealed record OrderDetailsResponse(
+    int Id,
+    OrderStatus Status,
+    int RestaurantId,
+    string RestaurantName,
+    int CustomerId,
+    string CustomerName,
+    DateTimeOffset PlacedAt,
+    DateTimeOffset StatusChangedAt,
+    IReadOnlyList<OrderLineResponse> Items,
+    decimal Subtotal,
+    decimal DeliveryFee,
+    decimal Total);
