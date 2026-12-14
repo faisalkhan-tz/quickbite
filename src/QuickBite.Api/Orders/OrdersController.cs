@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using QuickBite.Api.Common;
 
 namespace QuickBite.Api.Orders;
@@ -26,9 +27,22 @@ public sealed class OrdersController(OrderService orders) : ControllerBase
         orders.AdvanceAsync(id, request.Status!.Value, ct);
 
     /// <summary>US-14 / US-16: the customer cancels an order while it is still Placed, giving a reason.</summary>
+    /// <remarks>
+    /// A Sprint 1 client posts no body and no Content-Type. Accepting an empty body turns that into the documented
+    /// 400 "reason is required" instead of a 415 from content negotiation.
+    /// </remarks>
     [HttpPost("{id:int}/cancel")]
-    public Task<OrderDetailsResponse> Cancel(int id, CancelOrderRequest request, CancellationToken ct) =>
-        orders.CancelAsync(id, request.Reason, ct);
+    public async Task<ActionResult<OrderDetailsResponse>> Cancel(
+        int id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CancelOrderRequest? request, CancellationToken ct)
+    {
+        if (request is null)
+        {
+            ModelState.AddModelError(nameof(CancelOrderRequest.Reason), "The Reason field is required.");
+            return ValidationProblem(ModelState);
+        }
+
+        return await orders.CancelAsync(id, request.Reason, ct);
+    }
 
     /// <summary>US-12: a customer's order history, newest first.</summary>
     [HttpGet("/api/customers/{customerId:int}/orders")]

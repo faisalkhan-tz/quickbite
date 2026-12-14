@@ -88,6 +88,9 @@ GET {{baseUrl}}/api/restaurants?sortBy=city
 ### US-02 page size above the maximum of 100 → 400
 GET {{baseUrl}}/api/restaurants?pageSize=101
 
+### US-02 page number beyond the limit (21474836) → 400
+GET {{baseUrl}}/api/restaurants?page=2147483647
+
 ###############################################################################
 # US-05 · Add a dish to the menu   (uses the restaurant created by "onboard")
 ###############################################################################
@@ -313,6 +316,16 @@ POST {{baseUrl}}/api/orders
 Content-Type: application/json
 
 { "customerId": {{signUp.response.body.$.id}}, "restaurantId": {{onboard.response.body.$.id}}, "items": [] }
+
+### US-10 an empty (null) item → 400
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [ null ]
+}
 
 ### US-10 quantity above 10 → 400
 POST {{baseUrl}}/api/orders
@@ -610,9 +623,8 @@ Content-Type: application/json
   "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 } ]
 }
 
-### US-16 cancel without a body → 400
+### US-16 cancel the Sprint 1 way: no body, no Content-Type → 400 "The Reason field is required." (not 415)
 POST {{baseUrl}}/api/orders/{{reasonOrder.response.body.$.id}}/cancel
-Content-Type: application/json
 
 ### US-16 cancel without a reason → 400
 POST {{baseUrl}}/api/orders/{{reasonOrder.response.body.$.id}}/cancel

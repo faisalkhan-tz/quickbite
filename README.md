@@ -99,7 +99,7 @@ Sprint 1 schema, adds data the Sprint 1 way, upgrades it and checks the data and
 
 Breaking change for clients: from Sprint 2, `POST /api/orders/{id}/cancel` without a reason is a 400.
 
-Lists are paged (`page` from 1, `pageSize` 1–100, default 20) and return
+Lists are paged (`page` 1–21,474,836, `pageSize` 1–100, default 20) and return
 `{ items, page, pageSize, totalCount, totalPages }`. Enums are sent and returned as names (`"MainCourse"`).
 Errors are [RFC 9457 problem details](https://www.rfc-editor.org/rfc/rfc9457).
 

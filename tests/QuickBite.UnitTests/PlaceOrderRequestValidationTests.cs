@@ -13,7 +13,7 @@ public sealed class PlaceOrderRequestValidationTests
     {
         var results = new List<ValidationResult>();
         Validator.TryValidateObject(request, new ValidationContext(request), results, validateAllProperties: true);
-        foreach (var line in request.Items ?? [])
+        foreach (var line in (request.Items ?? []).OfType<OrderLineRequest>())
             Validator.TryValidateObject(line, new ValidationContext(line), results, validateAllProperties: true);
         return results;
     }
@@ -32,6 +32,11 @@ public sealed class PlaceOrderRequestValidationTests
 
     [Fact]
     public void Missing_items_list_is_invalid() => Assert.NotEmpty(Validate(new PlaceOrderRequest(1, 1, null!)));
+
+    [Fact]
+    public void A_null_line_is_invalid_and_does_not_throw() =>
+        Assert.Contains(Validate(Request(null!, new OrderLineRequest(1, 1))),
+            r => r.ErrorMessage == "Every item must be a dish and a quantity; item 1 is empty.");
 
     [Fact]
     public void Twenty_different_dishes_is_valid() => Assert.Empty(Validate(Request(DistinctLines(20))));

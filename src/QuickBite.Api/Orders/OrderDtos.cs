@@ -29,7 +29,17 @@ public sealed class PlaceOrderRequest(int customerId, int restaurantId, List<Ord
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        var repeated = (Items ?? []).GroupBy(line => line.DishId).Where(g => g.Count() > 1).Select(g => g.Key);
+        // JSON like "items": [null] binds a null line; MVC does not validate collection elements for null.
+        var lines = Items ?? [];
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (lines[i] is null)
+                yield return new ValidationResult(
+                    $"Every item must be a dish and a quantity; item {i + 1} is empty.", [nameof(Items)]);
+        }
+
+        var repeated = lines.OfType<OrderLineRequest>()
+            .GroupBy(line => line.DishId).Where(g => g.Count() > 1).Select(g => g.Key);
         foreach (var dishId in repeated)
         {
             yield return new ValidationResult(

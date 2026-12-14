@@ -127,6 +127,16 @@ public sealed class PlaceOrderTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Rejects_a_null_order_line()
+    {
+        var response = await _client.PostAsync("/api/orders", new StringContent(
+            $$"""{ "customerId": 1, "restaurantId": 1, "items": [ null, { "dishId": {{_dishA.Id}}, "quantity": 1 } ] }""",
+            System.Text.Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Rejects_more_than_20_dishes()
     {
         var lines = Enumerable.Range(1, 21).Select(i => (dishId: 100_000 + i, quantity: 1)).ToArray();

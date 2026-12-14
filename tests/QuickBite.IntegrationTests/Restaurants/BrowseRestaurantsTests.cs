@@ -126,11 +126,22 @@ public sealed class BrowseRestaurantsTests(ApiFactory factory)
     [InlineData("pageSize=0")]
     [InlineData("pageSize=101")]
     [InlineData("page=abc")]
+    [InlineData("page=2147483647")]           // final review: overflowed the offset → 500
+    [InlineData("page=214748366&pageSize=20")] // final review: offset wrapped → real rows under a bogus page number
     public async Task Rejects_paging_out_of_range(string query)
     {
         var response = await _client.GetAsync($"/api/restaurants?{query}");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_last_allowed_page_is_an_empty_page_not_an_error()
+    {
+        var result = await ListAsync($"page={int.MaxValue / PagingQuery.MaxPageSize}&pageSize={PagingQuery.MaxPageSize}");
+
+        Assert.Empty(result!.Items);
+        Assert.True(result.TotalCount > 0);
     }
 
     [Fact]

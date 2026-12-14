@@ -49,6 +49,16 @@ public sealed class CancellationReasonTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_Sprint_1_style_cancel_with_no_body_and_no_content_type_is_400_not_415()
+    {
+        var response = await _client.PostAsync(CancelUrl, content: null);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("reason", await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Placed", (await OrderAsync()).GetProperty("status").GetString());
+    }
+
+    [Fact]
     public async Task A_reason_of_exactly_250_characters_is_accepted()
     {
         var reason = new string('r', 250);

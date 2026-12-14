@@ -7,7 +7,10 @@ public class PagingQuery
 {
     public const int MaxPageSize = 100;
 
-    [Range(1, int.MaxValue)]
+    /// <summary>The highest page whose offset, (page - 1) × pageSize, still fits in an int at the largest page size.</summary>
+    public const int MaxPage = int.MaxValue / MaxPageSize;
+
+    [Range(1, MaxPage)]
     public int Page { get; init; } = 1;
 
     [Range(1, MaxPageSize)]
