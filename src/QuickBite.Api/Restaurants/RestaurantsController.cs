@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using QuickBite.Api.Common;
 
 namespace QuickBite.Api.Restaurants;
 
@@ -14,6 +15,11 @@ public sealed class RestaurantsController(RestaurantService restaurants) : Contr
         var created = await restaurants.CreateAsync(request, ct);
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
+
+    /// <summary>US-02: browse restaurants, optionally by city and open state, sorted and paged.</summary>
+    [HttpGet]
+    public Task<PagedResult<RestaurantSummary>> List([FromQuery] RestaurantListQuery query, CancellationToken ct) =>
+        restaurants.ListAsync(query, ct);
 
     [HttpGet("{id:int}")]
     public Task<RestaurantResponse> Get(int id, CancellationToken ct) => restaurants.GetAsync(id, ct);

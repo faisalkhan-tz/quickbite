@@ -37,3 +37,19 @@ Content-Type: application/json
   "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   "city": "Pune"
 }
+
+###############################################################################
+# US-02 · Browse restaurants
+###############################################################################
+
+### US-02 all restaurants, default sort (name asc), first page → 200
+GET {{baseUrl}}/api/restaurants
+
+### US-02 only open restaurants in Pune, newest first, 5 per page → 200
+GET {{baseUrl}}/api/restaurants?city=pune&isOpen=true&sortBy=joinedAt&sortDir=desc&page=1&pageSize=5
+
+### US-02 sort by an unsupported field → 400
+GET {{baseUrl}}/api/restaurants?sortBy=city
+
+### US-02 page size above the maximum of 100 → 400
+GET {{baseUrl}}/api/restaurants?pageSize=101

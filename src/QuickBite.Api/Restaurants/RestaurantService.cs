@@ -30,6 +30,30 @@ public sealed class RestaurantService(QuickBiteDbContext db, TimeProvider clock)
         return ToResponse(restaurant, availableDishCount: 0);
     }
 
+    public Task<PagedResult<RestaurantSummary>> ListAsync(RestaurantListQuery query, CancellationToken ct)
+    {
+        var restaurants = db.Restaurants.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(query.City))
+        {
+            // Case-insensitive exact match. Deliberately not ILIKE, which would treat % and _ as wildcards.
+            var city = query.City.Trim().ToLower();
+            restaurants = restaurants.Where(r => r.City.ToLower() == city);
+        }
+        if (query.IsOpen is { } isOpen)
+            restaurants = restaurants.Where(r => r.IsOpen == isOpen);
+
+        var descending = query.SortDir.Equals("desc", StringComparison.OrdinalIgnoreCase);
+        var ordered = query.SortBy.Equals("joinedAt", StringComparison.OrdinalIgnoreCase)
+            ? (descending ? restaurants.OrderByDescending(r => r.JoinedAt) : restaurants.OrderBy(r => r.JoinedAt))
+            : (descending ? restaurants.OrderByDescending(r => r.Name) : restaurants.OrderBy(r => r.Name));
+
+        // Tie-break on Id so pages are stable when sort values repeat.
+        return (descending ? ordered.ThenByDescending(r => r.Id) : ordered.ThenBy(r => r.Id))
+            .Select(r => new RestaurantSummary(r.Id, r.Name, r.City, r.IsOpen, r.JoinedAt))
+            .ToPagedResultAsync(query.Page, query.PageSize, ct);
+    }
+
     private static RestaurantResponse ToResponse(Restaurant r, int availableDishCount) =>
         new(r.Id, r.Name, r.City, r.IsOpen, r.JoinedAt, availableDishCount);
 }
