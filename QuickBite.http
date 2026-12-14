@@ -1,0 +1,39 @@
+# QuickBite API — exercises every user story, including failure cases.
+# Start the database (docker compose up -d) and the API (dotnet run --project src/QuickBite.Api) first.
+# Each request states the status code it should return.
+
+@baseUrl = http://localhost:5024
+
+###############################################################################
+# US-01 · Onboard a restaurant
+###############################################################################
+
+### US-01 success → 201 Created, starts closed, Location header set
+# @name onboard
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Spice Hub",
+  "city": "Pune"
+}
+
+### US-01 fetch the created restaurant from its location → 200
+GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}
+
+### US-01 missing city → 400
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Spice Hub"
+}
+
+### US-01 name longer than 100 characters → 400
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "city": "Pune"
+}

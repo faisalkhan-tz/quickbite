@@ -1,0 +1,27 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using QuickBite.Api.Restaurants;
+
+namespace QuickBite.IntegrationTests;
+
+/// <summary>Helpers that create the rows a test needs through the public API.</summary>
+public static class TestData
+{
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    /// <summary>A city no other test uses, so list assertions are not disturbed by other data.</summary>
+    public static string UniqueCity() => "City-" + Guid.NewGuid().ToString("N")[..12];
+
+    public static async Task<RestaurantResponse> CreateRestaurantAsync(
+        HttpClient client, string? city = null, string? name = null)
+    {
+        var response = await client.PostAsJsonAsync("/api/restaurants",
+            new CreateRestaurantRequest(name ?? "Restaurant " + Guid.NewGuid().ToString("N")[..6], city ?? UniqueCity()), Json);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<RestaurantResponse>(Json))!;
+    }
+}
