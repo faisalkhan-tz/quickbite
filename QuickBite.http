@@ -415,3 +415,55 @@ PATCH {{baseUrl}}/api/orders/999999/status
 Content-Type: application/json
 
 { "status": "Preparing" }
+
+
+###############################################################################
+# US-14 · Cancel an order   (places two fresh orders; the restaurant from
+# "onboard" must be open)
+###############################################################################
+
+### US-14 place an order to cancel
+# @name cancelMe
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 } ]
+}
+
+### US-14 cancel while Placed → 200, status Cancelled
+POST {{baseUrl}}/api/orders/{{cancelMe.response.body.$.id}}/cancel
+
+### US-14 cancel the same order again → 409 ("is Cancelled")
+POST {{baseUrl}}/api/orders/{{cancelMe.response.body.$.id}}/cancel
+
+### US-14 a cancelled order cannot move forward → 409
+PATCH {{baseUrl}}/api/orders/{{cancelMe.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### US-14 late cancellation (spec Figure 4): place an order …
+# @name lateCancel
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{signUp.response.body.$.id}},
+  "restaurantId": {{onboard.response.body.$.id}},
+  "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 } ]
+}
+
+### US-14 … the restaurant starts preparing it → 200
+PATCH {{baseUrl}}/api/orders/{{lateCancel.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### US-14 … the customer tries to cancel → 409 ("is Preparing; it can only be cancelled while Placed")
+POST {{baseUrl}}/api/orders/{{lateCancel.response.body.$.id}}/cancel
+
+### US-14 order does not exist → 404
+POST {{baseUrl}}/api/orders/999999/cancel

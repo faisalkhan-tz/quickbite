@@ -79,4 +79,32 @@ public sealed class OrderStatusTransitionTests
 
         Assert.Equal("Cannot change order 42 from Placed to Delivered; orders move one step at a time.", error.Message);
     }
+
+    [Fact]
+    public void A_placed_order_can_be_cancelled_and_records_the_time()
+    {
+        var order = OrderIn(OrderStatus.Placed);
+
+        order.Cancel(Later);
+
+        Assert.Equal(OrderStatus.Cancelled, order.Status);
+        Assert.Equal(Later, order.StatusChangedAt);
+        Assert.Equal(PlacedAt, order.PlacedAt);
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Preparing)]
+    [InlineData(OrderStatus.OutForDelivery)]
+    [InlineData(OrderStatus.Delivered)]
+    [InlineData(OrderStatus.Cancelled)]
+    public void Cancelling_after_Placed_is_a_conflict_that_says_why_and_changes_nothing(OrderStatus status)
+    {
+        var order = OrderIn(status);
+
+        var error = Assert.Throws<ConflictException>(() => order.Cancel(Later));
+
+        Assert.Equal($"Order 42 is {status}; it can only be cancelled while Placed.", error.Message);
+        Assert.Equal(status, order.Status);
+        Assert.Equal(PlacedAt, order.StatusChangedAt);
+    }
 }

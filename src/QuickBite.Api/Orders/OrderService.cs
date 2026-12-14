@@ -98,12 +98,26 @@ public sealed class OrderService(
         var order = await db.Orders.SingleOrDefaultAsync(o => o.Id == id, ct)
             ?? throw new NotFoundException("Order", id);
 
+        return await ChangeStatusAsync(order, o => o.AdvanceTo(next, clock.GetUtcNowForStorage()), ct);
+    }
+
+    /// <summary>US-14: the customer cancels an order that is still Placed.</summary>
+    public async Task<OrderDetailsResponse> CancelAsync(int id, CancellationToken ct)
+    {
+        var order = await db.Orders.SingleOrDefaultAsync(o => o.Id == id, ct)
+            ?? throw new NotFoundException("Order", id);
+
+        return await ChangeStatusAsync(order, o => o.Cancel(clock.GetUtcNowForStorage()), ct);
+    }
+
+    private async Task<OrderDetailsResponse> ChangeStatusAsync(Order order, Action<Order> change, CancellationToken ct)
+    {
         var from = order.Status;
-        order.AdvanceTo(next, clock.GetUtcNowForStorage());
+        change(order);
         await SaveStatusChangeAsync(order, ct);
 
         logger.LogInformation("Order {OrderId} status changed from {From} to {To}", order.Id, from, order.Status);
-        return await GetAsync(id, ct);
+        return await GetAsync(order.Id, ct);
     }
 
     /// <summary>

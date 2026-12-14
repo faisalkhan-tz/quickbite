@@ -53,4 +53,14 @@ public sealed class Order
         Status = next;
         StatusChangedAt = now;
     }
+
+    /// <summary>US-14: the customer may cancel only before the restaurant starts preparing the order.</summary>
+    public void Cancel(DateTimeOffset now)
+    {
+        if (Status != OrderStatus.Placed)
+            throw new ConflictException($"Order {Id} is {Status}; it can only be cancelled while Placed.");
+
+        Status = OrderStatus.Cancelled;
+        StatusChangedAt = now;
+    }
 }
