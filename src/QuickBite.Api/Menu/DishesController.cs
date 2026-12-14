@@ -1,0 +1,21 @@
+using Microsoft.AspNetCore.Mvc;
+
+namespace QuickBite.Api.Menu;
+
+[ApiController]
+[Route("api/restaurants/{restaurantId:int}/dishes")]
+public sealed class DishesController(DishService dishes) : ControllerBase
+{
+    /// <summary>US-05: add a dish to the restaurant's menu.</summary>
+    [HttpPost]
+    [ProducesResponseType<DishResponse>(StatusCodes.Status201Created)]
+    public async Task<ActionResult<DishResponse>> Add(int restaurantId, DishRequest request, CancellationToken ct)
+    {
+        var created = await dishes.AddAsync(restaurantId, request, ct);
+        return CreatedAtAction(nameof(Get), new { restaurantId, dishId = created.Id }, created);
+    }
+
+    [HttpGet("{dishId:int}")]
+    public Task<DishResponse> Get(int restaurantId, int dishId, CancellationToken ct) =>
+        dishes.GetAsync(restaurantId, dishId, ct);
+}

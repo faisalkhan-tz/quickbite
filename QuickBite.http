@@ -53,3 +53,53 @@ GET {{baseUrl}}/api/restaurants?sortBy=city
 
 ### US-02 page size above the maximum of 100 → 400
 GET {{baseUrl}}/api/restaurants?pageSize=101
+
+###############################################################################
+# US-05 · Add a dish to the menu   (uses the restaurant created by "onboard")
+###############################################################################
+
+### US-05 success → 201 Created, available by default
+# @name addDish
+POST {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{
+  "name": "Paneer Tikka",
+  "description": "Smoky cottage cheese from the tandoor",
+  "price": 249.50,
+  "category": "Starter"
+}
+
+### US-05 price of 0 → 400
+POST {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{ "name": "Free Water", "price": 0, "category": "Beverage" }
+
+### US-05 price above ₹10,000 → 400
+POST {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{ "name": "Gold Biryani", "price": 10000.01, "category": "MainCourse" }
+
+### US-05 unknown category → 400
+POST {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{ "name": "Samosa", "price": 40, "category": "Snack" }
+
+### US-05 restaurant does not exist → 404
+POST {{baseUrl}}/api/restaurants/999999/dishes
+Content-Type: application/json
+
+{ "name": "Samosa", "price": 40, "category": "Starter" }
+
+###############################################################################
+# US-03 · View a restaurant
+###############################################################################
+
+### US-03 details with the number of available dishes → 200
+GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}
+
+### US-03 restaurant does not exist → 404
+GET {{baseUrl}}/api/restaurants/999999

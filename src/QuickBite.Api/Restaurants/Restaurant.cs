@@ -1,3 +1,5 @@
+using QuickBite.Api.Menu;
+
 namespace QuickBite.Api.Restaurants;
 
 public sealed class Restaurant
@@ -7,4 +9,5 @@ public sealed class Restaurant
     public required string City { get; set; }
     public bool IsOpen { get; set; }
     public DateTimeOffset JoinedAt { get; set; }
+    public List<Dish> Dishes { get; set; } = [];
 }

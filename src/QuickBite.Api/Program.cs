@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using QuickBite.Api.Common;
 using QuickBite.Api.Data;
+using QuickBite.Api.Menu;
 using QuickBite.Api.Restaurants;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,11 +11,13 @@ builder.Services.AddDbContext<QuickBiteDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("QuickBite")));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RestaurantService>();
+builder.Services.AddScoped<DishService>();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services
     .AddControllers()
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    // Enums travel as their names only; numbers such as 7 would otherwise bind to undefined values.
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

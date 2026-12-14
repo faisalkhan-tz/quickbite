@@ -21,14 +21,14 @@ public sealed class RestaurantService(QuickBiteDbContext db, TimeProvider clock)
         return ToResponse(restaurant, availableDishCount: 0);
     }
 
-    public async Task<RestaurantResponse> GetAsync(int id, CancellationToken ct)
-    {
-        var restaurant = await db.Restaurants.AsNoTracking().SingleOrDefaultAsync(r => r.Id == id, ct)
-            ?? throw new NotFoundException("Restaurant", id);
-
-        // Dishes arrive with US-05; until then a restaurant has no available dishes.
-        return ToResponse(restaurant, availableDishCount: 0);
-    }
+    /// <summary>US-03: a restaurant's details, with the number of dishes currently available (one query).</summary>
+    public async Task<RestaurantResponse> GetAsync(int id, CancellationToken ct) =>
+        await db.Restaurants.AsNoTracking()
+            .Where(r => r.Id == id)
+            .Select(r => new RestaurantResponse(
+                r.Id, r.Name, r.City, r.IsOpen, r.JoinedAt, r.Dishes.Count(d => d.IsAvailable)))
+            .SingleOrDefaultAsync(ct)
+        ?? throw new NotFoundException("Restaurant", id);
 
     public Task<PagedResult<RestaurantSummary>> ListAsync(RestaurantListQuery query, CancellationToken ct)
     {

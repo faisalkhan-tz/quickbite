@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using QuickBite.Api.Menu;
 using QuickBite.Api.Restaurants;
 
 namespace QuickBite.IntegrationTests;
@@ -23,5 +24,15 @@ public static class TestData
             new CreateRestaurantRequest(name ?? "Restaurant " + Guid.NewGuid().ToString("N")[..6], city ?? UniqueCity()), Json);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<RestaurantResponse>(Json))!;
+    }
+
+    public static async Task<DishResponse> CreateDishAsync(
+        HttpClient client, int restaurantId, decimal price = 100m, string? name = null,
+        DishCategory category = DishCategory.MainCourse)
+    {
+        var response = await client.PostAsJsonAsync($"/api/restaurants/{restaurantId}/dishes",
+            new DishRequest(name ?? "Dish " + Guid.NewGuid().ToString("N")[..6], null, price, category), Json);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<DishResponse>(Json))!;
     }
 }
