@@ -92,7 +92,10 @@ public sealed class OrderService(
             order.Subtotal, order.DeliveryFee, order.Total);
     }
 
-    /// <summary>An order with its lines. (US-11 completes and tests this.)</summary>
+    /// <summary>
+    /// US-11: an order's full details. One SQL query: the restaurant name, customer name and every line are
+    /// projected together, never one query per dish. Lines come from the order's own copy of name and price.
+    /// </summary>
     public async Task<OrderDetailsResponse> GetAsync(int id, CancellationToken ct) =>
         await db.Orders.AsNoTracking()
             .Where(o => o.Id == id)

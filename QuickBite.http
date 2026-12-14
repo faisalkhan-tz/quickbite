@@ -337,3 +337,13 @@ Content-Type: application/json
   "restaurantId": {{onboard.response.body.$.id}},
   "items": [ { "dishId": {{addDish.response.body.$.id}}, "quantity": 1 } ]
 }
+
+###############################################################################
+# US-11 · View an order
+###############################################################################
+
+### US-11 full details: status, restaurant, customer, lines, subtotal, fee, total → 200
+GET {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}
+
+### US-11 order does not exist → 404
+GET {{baseUrl}}/api/orders/999999

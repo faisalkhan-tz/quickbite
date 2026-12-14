@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using QuickBite.Api.Data;
 using Testcontainers.PostgreSql;
 
 namespace QuickBite.IntegrationTests;
@@ -17,6 +19,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string ConnectionString => _db.GetConnectionString();
 
+    /// <summary>Counts the SQL commands the API sends (see <see cref="QueryCounter"/>).</summary>
+    public QueryCounter Queries { get; } = new();
+
     public async Task InitializeAsync() => await _db.StartAsync();
 
     async Task IAsyncLifetime.DisposeAsync()
@@ -29,7 +34,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseEnvironment("Testing");
         builder.ConfigureServices(services =>
-            services.AddTransient<IStartupFilter, ThrowingEndpointStartupFilter>());
+        {
+            services.AddTransient<IStartupFilter, ThrowingEndpointStartupFilter>();
+            services.ConfigureDbContext<QuickBiteDbContext>(options => options.AddInterceptors(Queries));
+        });
         builder.ConfigureAppConfiguration((_, config) =>
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
