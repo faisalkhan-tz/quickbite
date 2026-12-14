@@ -18,12 +18,28 @@ public static class TestData
     public static string UniqueCity() => "City-" + Guid.NewGuid().ToString("N")[..12];
 
     public static async Task<RestaurantResponse> CreateRestaurantAsync(
-        HttpClient client, string? city = null, string? name = null)
+        HttpClient client, string? city = null, string? name = null, bool open = false)
     {
         var response = await client.PostAsJsonAsync("/api/restaurants",
             new CreateRestaurantRequest(name ?? "Restaurant " + Guid.NewGuid().ToString("N")[..6], city ?? UniqueCity()), Json);
         response.EnsureSuccessStatusCode();
+        var restaurant = (await response.Content.ReadFromJsonAsync<RestaurantResponse>(Json))!;
+        return open ? await SetRestaurantOpenAsync(client, restaurant.Id, true) : restaurant;
+    }
+
+    public static async Task<RestaurantResponse> SetRestaurantOpenAsync(HttpClient client, int restaurantId, bool isOpen)
+    {
+        var response = await client.PatchAsJsonAsync($"/api/restaurants/{restaurantId}/status", new { isOpen }, Json);
+        response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<RestaurantResponse>(Json))!;
+    }
+
+    public static async Task<DishResponse> SetDishAvailabilityAsync(HttpClient client, int restaurantId, int dishId, bool isAvailable)
+    {
+        var response = await client.PatchAsJsonAsync(
+            $"/api/restaurants/{restaurantId}/dishes/{dishId}/availability", new { isAvailable }, Json);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<DishResponse>(Json))!;
     }
 
     public static async Task<DishResponse> CreateDishAsync(

@@ -21,6 +21,20 @@ public sealed class RestaurantService(QuickBiteDbContext db, TimeProvider clock)
         return ToResponse(restaurant, availableDishCount: 0);
     }
 
+    /// <summary>
+    /// US-04: open or close the restaurant. Closing only blocks new orders; orders already placed are unaffected.
+    /// </summary>
+    public async Task<RestaurantResponse> SetOpenAsync(int id, bool isOpen, CancellationToken ct)
+    {
+        var updated = await db.Restaurants
+            .Where(r => r.Id == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.IsOpen, isOpen), ct);
+        if (updated == 0)
+            throw new NotFoundException("Restaurant", id);
+
+        return await GetAsync(id, ct);
+    }
+
     /// <summary>US-03: a restaurant's details, with the number of dishes currently available (one query).</summary>
     public async Task<RestaurantResponse> GetAsync(int id, CancellationToken ct) =>
         await db.Restaurants.AsNoTracking()

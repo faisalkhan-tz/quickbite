@@ -136,3 +136,53 @@ PUT {{baseUrl}}/api/restaurants/999999/dishes/{{addDish.response.body.$.id}}
 Content-Type: application/json
 
 { "name": "Paneer Tikka", "price": 249.50, "category": "Starter" }
+
+###############################################################################
+# US-04 · Open or close a restaurant
+###############################################################################
+
+### US-04 open the restaurant → 200, isOpen true
+PATCH {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "isOpen": true }
+
+### US-04 close it again → 200, isOpen false (it still appears when browsing)
+PATCH {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "isOpen": false }
+
+### US-04 flag missing → 400
+PATCH {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/status
+Content-Type: application/json
+
+{ }
+
+### US-04 restaurant does not exist → 404
+PATCH {{baseUrl}}/api/restaurants/999999/status
+Content-Type: application/json
+
+{ "isOpen": true }
+
+###############################################################################
+# US-07 · Take a dish off sale
+###############################################################################
+
+### US-07 take the dish off sale → 200, isAvailable false
+PATCH {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes/{{addDish.response.body.$.id}}/availability
+Content-Type: application/json
+
+{ "isAvailable": false }
+
+### US-07 put it back on sale → 200, isAvailable true
+PATCH {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes/{{addDish.response.body.$.id}}/availability
+Content-Type: application/json
+
+{ "isAvailable": true }
+
+### US-07 dish addressed through a different restaurant → 404
+PATCH {{baseUrl}}/api/restaurants/999999/dishes/{{addDish.response.body.$.id}}/availability
+Content-Type: application/json
+
+{ "isAvailable": false }

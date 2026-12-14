@@ -1,9 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using QuickBite.Api.Common;
-using QuickBite.Api.Data;
 using QuickBite.Api.Restaurants;
 
 namespace QuickBite.IntegrationTests.Restaurants;
@@ -16,24 +13,14 @@ public sealed class BrowseRestaurantsTests(ApiFactory factory)
     private Task<PagedResult<RestaurantSummary>?> ListAsync(string query) =>
         _client.GetFromJsonAsync<PagedResult<RestaurantSummary>>($"/api/restaurants?{query}", TestData.Json);
 
-    // Opening a restaurant gets its own endpoint in US-04; until then set the flag directly.
-    private async Task OpenAsync(int restaurantId)
-    {
-        using var scope = factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>();
-        await db.Restaurants.Where(r => r.Id == restaurantId)
-            .ExecuteUpdateAsync(s => s.SetProperty(r => r.IsOpen, true));
-    }
-
     [Fact]
     public async Task Filters_by_city_and_open()
     {
         var city = TestData.UniqueCity();
-        var open = await TestData.CreateRestaurantAsync(_client, city);
+        var open = await TestData.CreateRestaurantAsync(_client, city, open: true);
         await TestData.CreateRestaurantAsync(_client, city);
         await TestData.CreateRestaurantAsync(_client, city);
         await TestData.CreateRestaurantAsync(_client);
-        await OpenAsync(open.Id);
 
         var inCity = await ListAsync($"city={city}");
         var openInCity = await ListAsync($"city={city}&isOpen=true");

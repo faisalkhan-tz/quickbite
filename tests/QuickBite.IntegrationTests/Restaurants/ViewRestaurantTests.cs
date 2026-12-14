@@ -1,8 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using QuickBite.Api.Data;
 using QuickBite.Api.Restaurants;
 
 namespace QuickBite.IntegrationTests.Restaurants;
@@ -22,13 +19,7 @@ public sealed class ViewRestaurantTests(ApiFactory factory)
         var elsewhere = await TestData.CreateRestaurantAsync(_client);
         await TestData.CreateDishAsync(_client, elsewhere.Id);
 
-        // Taking a dish off sale gets its own endpoint in US-07; until then set the flag directly.
-        using (var scope = factory.Services.CreateScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>();
-            await db.Dishes.Where(d => d.Id == soldOut.Id)
-                .ExecuteUpdateAsync(s => s.SetProperty(d => d.IsAvailable, false));
-        }
+        await TestData.SetDishAvailabilityAsync(_client, restaurant.Id, soldOut.Id, false);
 
         var details = await _client.GetFromJsonAsync<RestaurantResponse>($"/api/restaurants/{restaurant.Id}", TestData.Json);
 

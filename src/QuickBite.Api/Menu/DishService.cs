@@ -44,6 +44,18 @@ public sealed class DishService(QuickBiteDbContext db)
         return ToResponse(dish);
     }
 
+    /// <summary>
+    /// US-07: take a dish off sale or put it back. Dishes are never deleted, so past orders stay intact;
+    /// an unavailable dish simply cannot be added to new orders.
+    /// </summary>
+    public async Task<DishResponse> SetAvailabilityAsync(int restaurantId, int dishId, bool isAvailable, CancellationToken ct)
+    {
+        var dish = await FindAsync(restaurantId, dishId, ct);
+        dish.IsAvailable = isAvailable;
+        await db.SaveChangesAsync(ct);
+        return ToResponse(dish);
+    }
+
     /// <summary>A tracked dish, only when it belongs to the given restaurant; otherwise 404.</summary>
     private async Task<Dish> FindAsync(int restaurantId, int dishId, CancellationToken ct) =>
         await db.Dishes.SingleOrDefaultAsync(d => d.Id == dishId && d.RestaurantId == restaurantId, ct)

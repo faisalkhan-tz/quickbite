@@ -20,6 +20,12 @@ public sealed class DishesController(DishService dishes) : ControllerBase
     public Task<DishResponse> Update(int restaurantId, int dishId, DishRequest request, CancellationToken ct) =>
         dishes.UpdateAsync(restaurantId, dishId, request, ct);
 
+    /// <summary>US-07: mark a dish available or unavailable.</summary>
+    [HttpPatch("{dishId:int}/availability")]
+    public Task<DishResponse> SetAvailability(
+        int restaurantId, int dishId, SetDishAvailabilityRequest request, CancellationToken ct) =>
+        dishes.SetAvailabilityAsync(restaurantId, dishId, request.IsAvailable!.Value, ct);
+
     [HttpGet("{dishId:int}")]
     public Task<DishResponse> Get(int restaurantId, int dishId, CancellationToken ct) =>
         dishes.GetAsync(restaurantId, dishId, ct);

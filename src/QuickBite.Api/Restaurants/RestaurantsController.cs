@@ -21,6 +21,11 @@ public sealed class RestaurantsController(RestaurantService restaurants) : Contr
     public Task<PagedResult<RestaurantSummary>> List([FromQuery] RestaurantListQuery query, CancellationToken ct) =>
         restaurants.ListAsync(query, ct);
 
+    /// <summary>US-04: open or close the restaurant.</summary>
+    [HttpPatch("{id:int}/status")]
+    public Task<RestaurantResponse> SetStatus(int id, SetRestaurantStatusRequest request, CancellationToken ct) =>
+        restaurants.SetOpenAsync(id, request.IsOpen!.Value, ct);
+
     [HttpGet("{id:int}")]
     public Task<RestaurantResponse> Get(int id, CancellationToken ct) => restaurants.GetAsync(id, ct);
 }
