@@ -20,6 +20,7 @@ public sealed class DishService(QuickBiteDbContext db)
             Price = request.Price!.Value,
             Category = request.Category!.Value,
             IsAvailable = true,
+            IsVegetarian = request.IsVegetarian ?? false,
         };
         db.Dishes.Add(dish);
         await db.SaveChangesAsync(ct);
@@ -39,6 +40,7 @@ public sealed class DishService(QuickBiteDbContext db)
         dish.Description = request.Description?.Trim();
         dish.Price = request.Price!.Value;
         dish.Category = request.Category!.Value;
+        dish.IsVegetarian = request.IsVegetarian ?? dish.IsVegetarian; // omitted by a Sprint 1 client: keep it
         await db.SaveChangesAsync(ct);
 
         return ToResponse(dish);
@@ -71,6 +73,8 @@ public sealed class DishService(QuickBiteDbContext db)
             dishes = dishes.Where(d => d.Price <= maxPrice);
         if (query.AvailableOnly)
             dishes = dishes.Where(d => d.IsAvailable);
+        if (query.VegetarianOnly)
+            dishes = dishes.Where(d => d.IsVegetarian);
 
         var descending = query.SortDir.Equals("desc", StringComparison.OrdinalIgnoreCase);
         var ordered = query.SortBy.Equals("price", StringComparison.OrdinalIgnoreCase)
@@ -79,7 +83,8 @@ public sealed class DishService(QuickBiteDbContext db)
 
         // Tie-break on Id so pages are stable when sort values repeat.
         return await (descending ? ordered.ThenByDescending(d => d.Id) : ordered.ThenBy(d => d.Id))
-            .Select(d => new DishResponse(d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsAvailable))
+            .Select(d => new DishResponse(
+                d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsAvailable, d.IsVegetarian))
             .ToPagedResultAsync(query.Page, query.PageSize, ct);
     }
 
@@ -98,5 +103,5 @@ public sealed class DishService(QuickBiteDbContext db)
     }
 
     internal static DishResponse ToResponse(Dish d) =>
-        new(d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsAvailable);
+        new(d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsAvailable, d.IsVegetarian);
 }

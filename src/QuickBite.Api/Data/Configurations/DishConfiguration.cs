@@ -12,7 +12,6 @@ public sealed class DishConfiguration : IEntityTypeConfiguration<Dish>
         builder.Property(d => d.Description).HasMaxLength(500);
         builder.Property(d => d.Price).HasPrecision(10, 2);
         builder.Property(d => d.Category).HasConversion<string>().HasMaxLength(20);
-
         builder.HasOne(d => d.Restaurant)
             .WithMany(r => r.Dishes)
             .HasForeignKey(d => d.RestaurantId)

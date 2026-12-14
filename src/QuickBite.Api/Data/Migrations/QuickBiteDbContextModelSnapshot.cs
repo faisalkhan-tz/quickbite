@@ -114,6 +114,9 @@ namespace QuickBite.Api.Data.Migrations
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsVegetarian")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -139,6 +142,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "Starter",
                             Description = "Chargrilled cottage cheese with peppers",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Paneer Tikka",
                             Price = 249m,
                             RestaurantId = 1
@@ -149,6 +153,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "MainCourse",
                             Description = "Tandoori chicken in a tomato and butter gravy",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Butter Chicken",
                             Price = 349m,
                             RestaurantId = 1
@@ -159,6 +164,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "Dessert",
                             Description = "Two warm milk dumplings in syrup",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Gulab Jamun",
                             Price = 99m,
                             RestaurantId = 1
@@ -168,6 +174,7 @@ namespace QuickBite.Api.Data.Migrations
                             Id = 4,
                             Category = "Beverage",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Masala Chaas",
                             Price = 49m,
                             RestaurantId = 1
@@ -178,6 +185,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "Starter",
                             Description = "Crisp fried prawns, Mumbai style",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Prawn Koliwada",
                             Price = 329m,
                             RestaurantId = 2
@@ -188,6 +196,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "MainCourse",
                             Description = "Kokum and coconut curry with steamed rice",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Fish Curry Rice",
                             Price = 299m,
                             RestaurantId = 2
@@ -198,6 +207,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "Dessert",
                             Description = "Pistachio kulfi on a stick",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Kulfi",
                             Price = 89m,
                             RestaurantId = 2
@@ -208,6 +218,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "Beverage",
                             Description = "Kokum and coconut milk cooler",
                             IsAvailable = false,
+                            IsVegetarian = false,
                             Name = "Sol Kadhi",
                             Price = 79m,
                             RestaurantId = 2
@@ -218,6 +229,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "Starter",
                             Description = "Two lentil doughnuts with chutney",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Medu Vada",
                             Price = 89m,
                             RestaurantId = 3
@@ -228,6 +240,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "MainCourse",
                             Description = "Crisp dosa with spiced potato filling",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Masala Dosa",
                             Price = 139m,
                             RestaurantId = 3
@@ -237,6 +250,7 @@ namespace QuickBite.Api.Data.Migrations
                             Id = 11,
                             Category = "Dessert",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Kesari Bath",
                             Price = 69m,
                             RestaurantId = 3
@@ -246,6 +260,7 @@ namespace QuickBite.Api.Data.Migrations
                             Id = 12,
                             Category = "Beverage",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Filter Coffee",
                             Price = 49m,
                             RestaurantId = 3
@@ -256,6 +271,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "Starter",
                             Description = "Cheesy garlic bread, four slices",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Garlic Bread",
                             Price = 149m,
                             RestaurantId = 4
@@ -266,6 +282,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "MainCourse",
                             Description = "Baked layers of pasta, vegetables and cheese",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Veg Lasagne",
                             Price = 289m,
                             RestaurantId = 4
@@ -276,6 +293,7 @@ namespace QuickBite.Api.Data.Migrations
                             Category = "Dessert",
                             Description = "With a scoop of vanilla ice cream",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Chocolate Brownie",
                             Price = 179m,
                             RestaurantId = 4
@@ -285,6 +303,7 @@ namespace QuickBite.Api.Data.Migrations
                             Id = 16,
                             Category = "Beverage",
                             IsAvailable = true,
+                            IsVegetarian = false,
                             Name = "Cold Coffee",
                             Price = 129m,
                             RestaurantId = 4

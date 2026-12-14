@@ -518,3 +518,63 @@ POST {{baseUrl}}/api/orders/{{lateCancel.response.body.$.id}}/cancel
 
 ### US-14 order does not exist → 404
 POST {{baseUrl}}/api/orders/999999/cancel
+
+###############################################################################
+# US-15 · Vegetarian dishes (Sprint 2)
+# Dishes that existed before Sprint 2, including the sample data, are not vegetarian.
+# isVegetarian is optional: omitted when adding means false; omitted when editing keeps the current value.
+###############################################################################
+
+### US-15 add a vegetarian dish → 201, isVegetarian true
+# @name addVegDish
+POST {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{
+  "name": "Dal Makhani",
+  "price": 220,
+  "category": "MainCourse",
+  "isVegetarian": true
+}
+
+### US-15 edit without isVegetarian (a Sprint 1 client) → 200, isVegetarian stays true
+PUT {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes/{{addVegDish.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Dal Makhani (Large)",
+  "price": 260,
+  "category": "MainCourse"
+}
+
+### US-15 the menu shows isVegetarian on every dish → 200
+GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes
+
+### US-15 vegetarian dishes only → 200, only Dal Makhani (Large)
+GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes?vegetarianOnly=true
+
+### US-15 mark an existing dish vegetarian by editing it → 200, isVegetarian true
+PUT {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes/{{addDish.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Paneer Tikka",
+  "description": "Smoky cottage cheese from the tandoor",
+  "price": 249.50,
+  "category": "Starter",
+  "isVegetarian": true
+}
+
+### US-15 vegetarianOnly that is not true/false → 400
+GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes?vegetarianOnly=maybe
+
+### US-15 isVegetarian that is not a boolean → 400
+POST {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{
+  "name": "Mystery Curry",
+  "price": 200,
+  "category": "MainCourse",
+  "isVegetarian": "sometimes"
+}

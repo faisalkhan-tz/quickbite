@@ -36,7 +36,7 @@ public sealed class EditDishTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var updated = (await response.Content.ReadFromJsonAsync<DishResponse>(TestData.Json))!;
         var expected = new DishResponse(dish.Id, dish.RestaurantId, "Butter Chicken", "Creamy tomato gravy", 380.25m,
-            DishCategory.MainCourse, IsAvailable: true);
+            DishCategory.MainCourse, IsAvailable: true, IsVegetarian: false);
         Assert.Equal(expected, updated);
         Assert.Equal(expected, await GetAsync(dish));
     }

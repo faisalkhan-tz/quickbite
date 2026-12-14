@@ -71,13 +71,14 @@ dotnet test QuickBite.slnx
 | US-05 Add a dish | `POST /api/restaurants/{restaurantId}/dishes` | 201 |
 | US-06 Edit a dish | `PUT /api/restaurants/{restaurantId}/dishes/{dishId}` | 200 |
 | US-07 Take a dish off sale | `PATCH /api/restaurants/{restaurantId}/dishes/{dishId}/availability` `{ "isAvailable": false }` | 200 |
-| US-08 Browse a menu | `GET /api/restaurants/{restaurantId}/dishes?category=&maxPrice=&availableOnly=&sortBy=price\|name&sortDir=&page=&pageSize=` | 200 |
+| US-08 / US-15 Browse a menu | `GET /api/restaurants/{restaurantId}/dishes?category=&maxPrice=&availableOnly=&vegetarianOnly=&sortBy=price\|name&sortDir=&page=&pageSize=` | 200 |
 | US-09 Sign up | `POST /api/customers` | 201 |
 | US-10 Place an order | `POST /api/orders` | 201 |
 | US-11 View an order | `GET /api/orders/{id}` | 200 |
 | US-12 Order history | `GET /api/customers/{customerId}/orders?status=&page=&pageSize=` | 200 |
 | US-13 Move an order forward | `PATCH /api/orders/{id}/status` `{ "status": "Preparing" }` | 200 |
 | US-14 Cancel an order | `POST /api/orders/{id}/cancel` | 200 |
+| US-15 Vegetarian dishes | `isVegetarian` on add/edit (optional: omitted on add = false, omitted on edit = unchanged) and on every dish; `vegetarianOnly=true` on the menu | |
 
 Lists are paged (`page` from 1, `pageSize` 1–100, default 20) and return
 `{ items, page, pageSize, totalCount, totalPages }`. Enums are sent and returned as names (`"MainCourse"`).

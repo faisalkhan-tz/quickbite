@@ -13,4 +13,7 @@ public sealed class Dish
     public decimal Price { get; set; }
     public DishCategory Category { get; set; }
     public bool IsAvailable { get; set; } = true;
+
+    /// <summary>US-15 (Sprint 2). Dishes created before Sprint 2 are not vegetarian.</summary>
+    public bool IsVegetarian { get; set; }
 }

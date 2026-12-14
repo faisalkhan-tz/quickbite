@@ -59,7 +59,9 @@ public static class SeedData
         int id, int restaurantId, string name, string? description, decimal price, DishCategory category,
         bool isAvailable = true) =>
         new { Id = id, RestaurantId = restaurantId, Name = name, Description = description, Price = price,
-              Category = category, IsAvailable = isAvailable };
+              Category = category, IsAvailable = isAvailable,
+              // Sprint 2 (US-15): sample dishes predate the flag, so like every Sprint 1 dish they are not vegetarian.
+              IsVegetarian = false };
 
     private static object Customer(int id, string fullName, string email, string phone, DateTimeOffset joinedAt) =>
         new { Id = id, FullName = fullName, Email = email, NormalizedEmail = Customers.Customer.Normalize(email),
