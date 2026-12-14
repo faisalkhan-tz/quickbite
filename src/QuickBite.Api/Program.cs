@@ -1,0 +1,36 @@
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using QuickBite.Api.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<QuickBiteDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("QuickBite")));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddProblemDetails();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+// The database is upgraded, never recreated: apply any pending migrations on startup.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>();
+    await db.Database.MigrateAsync();
+}
+
+app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.MapControllers();
+
+app.Run();
+
+public partial class Program;
