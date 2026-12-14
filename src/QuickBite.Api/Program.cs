@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using QuickBite.Api.Common;
+using QuickBite.Api.Customers;
 using QuickBite.Api.Data;
 using QuickBite.Api.Menu;
 using QuickBite.Api.Restaurants;
@@ -12,6 +13,7 @@ builder.Services.AddDbContext<QuickBiteDbContext>(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RestaurantService>();
 builder.Services.AddScoped<DishService>();
+builder.Services.AddScoped<CustomerService>();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services

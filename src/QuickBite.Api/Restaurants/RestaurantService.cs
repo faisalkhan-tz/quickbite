@@ -13,7 +13,7 @@ public sealed class RestaurantService(QuickBiteDbContext db, TimeProvider clock)
             Name = request.Name.Trim(),
             City = request.City.Trim(),
             IsOpen = false,
-            JoinedAt = clock.GetUtcNow(),
+            JoinedAt = clock.GetUtcNowForStorage(),
         };
         db.Restaurants.Add(restaurant);
         await db.SaveChangesAsync(ct);

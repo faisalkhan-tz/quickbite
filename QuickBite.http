@@ -202,3 +202,49 @@ GET {{baseUrl}}/api/restaurants/{{onboard.response.body.$.id}}/dishes?sortBy=cat
 
 ### US-08 restaurant does not exist → 404
 GET {{baseUrl}}/api/restaurants/999999/dishes
+
+###############################################################################
+# US-09 · Sign up as a customer
+###############################################################################
+
+### US-09 success → 201 Created with the join time
+# @name signUp
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Asha Rao",
+  "email": "asha.{{$randomInt 1000 999999}}@example.com",
+  "phone": "9876543210"
+}
+
+### US-09 fetch the new customer → 200
+GET {{baseUrl}}/api/customers/{{signUp.response.body.$.id}}
+
+### US-09 same email again → 409 (any upper/lower case mix is also a conflict)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Asha Again",
+  "email": "{{signUp.response.body.$.email}}",
+  "phone": "9123456780"
+}
+
+### US-09 invalid email → 400
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{ "fullName": "Asha Rao", "email": "not-an-email", "phone": "9876543210" }
+
+### US-09 phone not 10 digits → 400
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{ "fullName": "Asha Rao", "email": "asha.phone@example.com", "phone": "12345" }
+
+### US-09 missing full name → 400
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{ "email": "asha.noname@example.com", "phone": "9876543210" }

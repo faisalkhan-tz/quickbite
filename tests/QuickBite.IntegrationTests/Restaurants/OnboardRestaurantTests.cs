@@ -29,8 +29,11 @@ public sealed class OnboardRestaurantTests(ApiFactory factory)
     {
         var created = await _client.PostAsJsonAsync("/api/restaurants", new { name = "Tandoor Tales", city = "Delhi" });
 
+        var body = (await created.Content.ReadFromJsonAsync<RestaurantResponse>(TestData.Json))!;
+
         var fetched = await _client.GetFromJsonAsync<RestaurantResponse>(created.Headers.Location, TestData.Json);
 
+        Assert.Equal(body, fetched); // including JoinedAt: the response must report exactly what was stored
         Assert.Equal("Tandoor Tales", fetched!.Name);
         Assert.False(fetched.IsOpen);
     }

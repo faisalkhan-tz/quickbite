@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuickBite.Api.Customers;
 using QuickBite.Api.Menu;
 using QuickBite.Api.Restaurants;
 
@@ -8,6 +9,7 @@ public sealed class QuickBiteDbContext(DbContextOptions<QuickBiteDbContext> opti
 {
     public DbSet<Restaurant> Restaurants => Set<Restaurant>();
     public DbSet<Dish> Dishes => Set<Dish>();
+    public DbSet<Customer> Customers => Set<Customer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

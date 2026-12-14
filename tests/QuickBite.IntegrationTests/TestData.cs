@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using QuickBite.Api.Customers;
 using QuickBite.Api.Menu;
 using QuickBite.Api.Restaurants;
 
@@ -25,6 +26,14 @@ public static class TestData
         response.EnsureSuccessStatusCode();
         var restaurant = (await response.Content.ReadFromJsonAsync<RestaurantResponse>(Json))!;
         return open ? await SetRestaurantOpenAsync(client, restaurant.Id, true) : restaurant;
+    }
+
+    public static async Task<CustomerResponse> CreateCustomerAsync(HttpClient client, string fullName = "Test Customer")
+    {
+        var response = await client.PostAsJsonAsync("/api/customers",
+            new SignUpRequest(fullName, $"customer.{Guid.NewGuid():N}@example.com", "9876543210"), Json);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<CustomerResponse>(Json))!;
     }
 
     public static async Task<RestaurantResponse> SetRestaurantOpenAsync(HttpClient client, int restaurantId, bool isOpen)
