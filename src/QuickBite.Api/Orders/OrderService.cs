@@ -92,6 +92,26 @@ public sealed class OrderService(
             order.Subtotal, order.DeliveryFee, order.Total);
     }
 
+    /// <summary>US-12: a customer's orders, newest first, optionally by status, one page at a time.</summary>
+    public async Task<PagedResult<OrderSummaryResponse>> ListForCustomerAsync(
+        int customerId, OrderHistoryQuery query, CancellationToken ct)
+    {
+        // An unknown customer is a 404; a known customer with no orders gets an empty page.
+        if (!await db.Customers.AnyAsync(c => c.Id == customerId, ct))
+            throw new NotFoundException("Customer", customerId);
+
+        var orders = db.Orders.AsNoTracking().Where(o => o.CustomerId == customerId);
+        if (query.Status is { } status)
+            orders = orders.Where(o => o.Status == status);
+
+        return await orders
+            .OrderByDescending(o => o.PlacedAt)
+            .ThenByDescending(o => o.Id)
+            .Select(o => new OrderSummaryResponse(
+                o.Id, o.Restaurant.Name, o.Items.Count, o.Total, o.Status, o.PlacedAt))
+            .ToPagedResultAsync(query.Page, query.PageSize, ct);
+    }
+
     /// <summary>
     /// US-11: an order's full details. One SQL query: the restaurant name, customer name and every line are
     /// projected together, never one query per dish. Lines come from the order's own copy of name and price.

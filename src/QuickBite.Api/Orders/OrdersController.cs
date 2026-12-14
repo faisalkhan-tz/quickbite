@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using QuickBite.Api.Common;
 
 namespace QuickBite.Api.Orders;
 
@@ -15,6 +16,13 @@ public sealed class OrdersController(OrderService orders) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = placed.Id }, placed);
     }
 
+    /// <summary>US-11: the full details of one order.</summary>
     [HttpGet("{id:int}")]
     public Task<OrderDetailsResponse> Get(int id, CancellationToken ct) => orders.GetAsync(id, ct);
+
+    /// <summary>US-12: a customer's order history, newest first.</summary>
+    [HttpGet("/api/customers/{customerId:int}/orders")]
+    public Task<PagedResult<OrderSummaryResponse>> History(
+        int customerId, [FromQuery] OrderHistoryQuery query, CancellationToken ct) =>
+        orders.ListForCustomerAsync(customerId, query, ct);
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using QuickBite.Api.Common;
 
 namespace QuickBite.Api.Orders;
 
@@ -36,6 +37,16 @@ public sealed class PlaceOrderRequest(int customerId, int restaurantId, List<Ord
         }
     }
 }
+
+/// <summary>US-12 query string: optional status filter plus paging.</summary>
+public sealed class OrderHistoryQuery : PagingQuery
+{
+    public OrderStatus? Status { get; init; }
+}
+
+/// <summary>US-12: one entry in a customer's order history (no dish list).</summary>
+public sealed record OrderSummaryResponse(
+    int Id, string RestaurantName, int DishCount, decimal Total, OrderStatus Status, DateTimeOffset PlacedAt);
 
 public sealed record OrderLineResponse(int DishId, string DishName, decimal UnitPrice, int Quantity, decimal LineTotal);
 

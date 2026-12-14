@@ -347,3 +347,19 @@ GET {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}
 
 ### US-11 order does not exist → 404
 GET {{baseUrl}}/api/orders/999999
+
+###############################################################################
+# US-12 · See my order history
+###############################################################################
+
+### US-12 newest first, one page at a time (summary only, no dish list) → 200
+GET {{baseUrl}}/api/customers/{{signUp.response.body.$.id}}/orders?page=1&pageSize=10
+
+### US-12 only orders with a given status → 200
+GET {{baseUrl}}/api/customers/{{signUp.response.body.$.id}}/orders?status=Placed
+
+### US-12 unknown status → 400
+GET {{baseUrl}}/api/customers/{{signUp.response.body.$.id}}/orders?status=Eaten
+
+### US-12 customer does not exist → 404
+GET {{baseUrl}}/api/customers/999999/orders
