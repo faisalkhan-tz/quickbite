@@ -70,6 +70,12 @@ To produce the same report: `npx -p newman -p newman-reporter-htmlextra newman r
 
 From the command line: `npx newman run postman/QuickBite.postman_collection.json -e postman/QuickBite.local.postman_environment.json`.
 
+### Demo
+
+[docs/demo-walkthrough.md](docs/demo-walkthrough.md) is a timed script for the 15-minute demo and code walkthrough:
+the fresh-clone start, one order's whole life through the API, the code tour and the tests, plus likely
+reviewer questions.
+
 ## Run the tests
 
 ```bash
