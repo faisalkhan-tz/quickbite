@@ -46,6 +46,21 @@ they start the API. Neither page is served outside Development.
 
 ![Scalar API reference showing the Place an order endpoint](docs/images/scalar-api-reference.png)
 
+### Postman
+
+Import both files from [postman/](postman/) into Postman: the **QuickBite API** collection and the
+**QuickBite local** environment (`baseUrl` = `http://localhost:5024`). Select the environment, then send the
+requests in order or run the whole collection with the Collection Runner.
+
+- One folder per area (Restaurants, Dishes, Customers, Orders), with every endpoint named as in Scalar and a
+  description of its rules.
+- Create requests save the new id (`restaurantId`, `dishId`, `customerId`, `orderId`) for the requests after them,
+  so run them top to bottom. Sign-up uses a new email on every run.
+- **Error examples** shows a 400, 404, 409 and 422 response.
+- Every request checks its status code.
+
+From the command line: `npx newman run postman/QuickBite.postman_collection.json -e postman/QuickBite.local.postman_environment.json`.
+
 ## Run the tests
 
 ```bash
