@@ -4,3 +4,6 @@ obj/
 *.user
 .superpowers/
 TestResults/
+
+# Assignment document: kept locally, not published
+QuickBite_Capstone_Assignment_v1.0 1.md
