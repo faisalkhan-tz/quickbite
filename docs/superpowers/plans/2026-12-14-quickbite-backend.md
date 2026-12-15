@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 10 (SDK 10.0.103 installed), ASP.NET Core controllers, EF Core 10 + Npgsql, PostgreSQL 17 (Docker), xUnit (plain `Assert`), `Microsoft.AspNetCore.Mvc.Testing`, `Testcontainers.PostgreSql`.
 
-**Spec:** [QuickBite_Capstone_Assignment_v1.0 1.md](../../../QuickBite_Capstone_Assignment_v1.0%201.md)
+**Spec:** the QuickBite capstone assignment (v1.0). It is not published in this repository; the stories (US-01 to US-16), validation limits and error convention it defines are summarised in the [README](../../../README.md) and in the tasks below.
 
 ## Global Constraints
 
