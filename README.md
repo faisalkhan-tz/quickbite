@@ -59,7 +59,14 @@ requests in order or run the whole collection with the Collection Runner.
 - **Error examples** shows a 400, 404, 409 and 422 response.
 - Every request checks its status code.
 
-![Folders and requests of the QuickBite Postman collection, with the status code each request checks for](docs/images/postman-collection.png)
+A full run of the collection with Newman (HTML report from
+[newman-reporter-htmlextra](https://github.com/DannyDainton/newman-reporter-htmlextra)): 25 requests, 33 assertions,
+none failed.
+
+![Newman report of a full collection run: 25 requests, 33 assertions, 0 failed](docs/images/postman-collection.png)
+
+To produce the same report: `npx -p newman -p newman-reporter-htmlextra newman run postman/QuickBite.postman_collection.json -e postman/QuickBite.local.postman_environment.json -r cli,htmlextra`
+(it is written to `newman/`).
 
 From the command line: `npx newman run postman/QuickBite.postman_collection.json -e postman/QuickBite.local.postman_environment.json`.
 
