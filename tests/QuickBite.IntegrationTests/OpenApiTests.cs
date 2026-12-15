@@ -29,4 +29,29 @@ public sealed class OpenApiTests(ApiFactory factory)
             Assert.True(paths.TryGetProperty(path, out _), $"missing {path}");
         }
     }
+
+    [Fact]
+    public async Task Scalar_api_explorer_is_served_in_Development()
+    {
+        using var development = factory.WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
+
+        var client = development.CreateClient();
+
+        var response = await client.GetAsync("/scalar/v1");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        // The page loads the document through a URL relative to /scalar/v1, and needs its script to render.
+        Assert.Contains("\"url\":\"openapi/v1.json\"", await response.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/scalar/scalar.js")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Api_explorer_and_document_are_not_served_outside_Development()
+    {
+        var client = factory.CreateClient(); // environment "Testing"
+
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/scalar/v1")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/openapi/v1.json")).StatusCode);
+    }
 }

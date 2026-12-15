@@ -6,6 +6,7 @@ using QuickBite.Api.Data;
 using QuickBite.Api.Menu;
 using QuickBite.Api.Orders;
 using QuickBite.Api.Restaurants;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,7 +41,8 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi();               // /openapi/v1.json
+    app.MapScalarApiReference();    // /scalar/v1: browse and try every endpoint
 }
 
 app.MapControllers();

@@ -36,7 +36,12 @@ states the status code it should return. Open it in Visual Studio, Rider or VS C
 requests **from top to bottom**: later requests use the ids returned by earlier ones (`onboard`, `addDish`,
 `signUp`, `placeOrder`, ...).
 
-In Development the OpenAPI document is served at `http://localhost:5024/openapi/v1.json`.
+### Explore the API in the browser (Scalar)
+
+In Development the API serves an interactive reference at **http://localhost:5024/scalar/v1**, built
+with [Scalar](https://github.com/scalar/scalar) from the OpenAPI document at `http://localhost:5024/openapi/v1.json`.
+It lists every endpoint with its request and response shapes, and you can send requests from the page. Visual
+Studio and Rider open it automatically when they start the API. Neither page is served outside Development.
 
 ## Run the tests
 
