@@ -40,8 +40,11 @@ requests **from top to bottom**: later requests use the ids returned by earlier 
 
 In Development the API serves an interactive reference at **http://localhost:5024/scalar/v1**, built
 with [Scalar](https://github.com/scalar/scalar) from the OpenAPI document at `http://localhost:5024/openapi/v1.json`.
-It lists every endpoint with its request and response shapes, and you can send requests from the page. Visual
-Studio and Rider open it automatically when they start the API. Neither page is served outside Development.
+It lists every endpoint by name, with the story it implements, its rules and error codes, and its request and
+response shapes, and you can send requests from the page. Visual Studio and Rider open it automatically when
+they start the API. Neither page is served outside Development.
+
+![Scalar API reference showing the Place an order endpoint](docs/images/scalar-api-reference.png)
 
 ## Run the tests
 
