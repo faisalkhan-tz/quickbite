@@ -5,27 +5,29 @@ namespace QuickBite.Api.Orders;
 
 // The two order request types are classes, not positional records, so their validation attributes sit on
 // properties: MVC and a plain System.ComponentModel.DataAnnotations.Validator then check exactly the same rules.
+// The properties have init setters because OpenAPI marks [Required] properties as required in the JSON
+// metadata, and System.Text.Json rejects a required property it cannot set.
 
 public sealed class OrderLineRequest(int dishId, int quantity)
 {
     [Range(1, int.MaxValue)]
-    public int DishId { get; } = dishId;
+    public int DishId { get; init; } = dishId;
 
     [Range(1, 10)]
-    public int Quantity { get; } = quantity;
+    public int Quantity { get; init; } = quantity;
 }
 
 /// <summary>US-10: one customer orders 1 to 20 different dishes from one restaurant.</summary>
 public sealed class PlaceOrderRequest(int customerId, int restaurantId, List<OrderLineRequest> items) : IValidatableObject
 {
     [Range(1, int.MaxValue)]
-    public int CustomerId { get; } = customerId;
+    public int CustomerId { get; init; } = customerId;
 
     [Range(1, int.MaxValue)]
-    public int RestaurantId { get; } = restaurantId;
+    public int RestaurantId { get; init; } = restaurantId;
 
     [Required, MinLength(1), MaxLength(20)]
-    public List<OrderLineRequest> Items { get; } = items;
+    public List<OrderLineRequest> Items { get; init; } = items;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
