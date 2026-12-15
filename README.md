@@ -59,6 +59,8 @@ requests in order or run the whole collection with the Collection Runner.
 - **Error examples** shows a 400, 404, 409 and 422 response.
 - Every request checks its status code.
 
+![Folders and requests of the QuickBite Postman collection, with the status code each request checks for](docs/images/postman-collection.png)
+
 From the command line: `npx newman run postman/QuickBite.postman_collection.json -e postman/QuickBite.local.postman_environment.json`.
 
 ## Run the tests
